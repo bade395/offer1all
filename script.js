@@ -1274,6 +1274,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target.matches('#client-name, #quote-date, #quote-ref, #terms-ar, #terms-en, input[data-index], select[data-index]')) markQuoteDirty();
     });
 
+    // نص مقدمة عرض السعر قابل للتحرير ويحفظ محلياً ليستمر بعد إعادة فتح الصفحة.
+    const quoteIntro = document.getElementById('quote-intro');
+    const QUOTE_INTRO_STORAGE_KEY = 'nisr_quote_intro_text_v1';
+    if (quoteIntro) {
+        const savedIntro = localStorage.getItem(QUOTE_INTRO_STORAGE_KEY);
+        if (savedIntro) quoteIntro.textContent = savedIntro;
+        quoteIntro.addEventListener('input', () => {
+            localStorage.setItem(QUOTE_INTRO_STORAGE_KEY, quoteIntro.textContent.trim());
+            markQuoteDirty();
+        });
+    }
+
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') { closeHistoryModal(); closeManagerLoginModal(); }
     });
