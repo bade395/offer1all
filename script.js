@@ -166,7 +166,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.getElementById('document-to-pdf');
         const basePage2 = overflowPage;
         const pageCapacity = MAX_PAGE1_CAPACITY;
-        const pageCount = Math.max(1, Math.ceil(items.length / pageCapacity));
+        const pageChunks = [];
+        let remainingItems = Math.max(0, items.length - pageCapacity);
+        while (remainingItems > 10) {
+            const take = Math.min(pageCapacity, remainingItems - 10);
+            pageChunks.push(take);
+            remainingItems -= take;
+        }
+        if (remainingItems > 0) pageChunks.push(remainingItems);
+        const pageCount = 1 + pageChunks.length;
 
         // Keep the first two designed pages, then clone the same A4 continuation layout as needed.
         const pageNodes = [document.querySelector('.page-1')];
@@ -198,8 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const tbody = page.querySelector('tbody');
             if (!tbody) return;
             tbody.innerHTML = '';
-            const first = pageIndex * pageCapacity;
-            const last = Math.min(items.length, first + pageCapacity);
+            const first = pageIndex === 0 ? 0 : pageCapacity + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
+            const count = pageIndex === 0 ? Math.min(items.length, pageCapacity) : pageChunks[pageIndex - 1];
+            const last = Math.min(items.length, first + count);
             for (let idx = first; idx < last; idx++) {
                 const tr = document.createElement('tr');
                 tr.setAttribute('data-row', idx);
