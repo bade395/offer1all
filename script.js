@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableSection1 = document.getElementById('table-section-1');
     const tableSection2 = document.getElementById('table-section-2');
     const summaryAndStampBlock = document.getElementById('quote-summary-and-stamp');
+    const bankDetailsBlock = document.querySelector('.bank-details-section');
 
     const sumNetElem = document.getElementById('sum-net');
     const sumVatElem = document.getElementById('sum-vat');
@@ -166,18 +167,28 @@ document.addEventListener('DOMContentLoaded', () => {
         itemsTbody.innerHTML = '';
         if (itemsTbody2) itemsTbody2.innerHTML = '';
 
-        // Keep all quotation items together on page one; page two is never used for output.
-        const page1Cutoff = items.length;
+        // الصفحة الأولى تستوعب حتى 20 بنداً، وما يزيد ينتقل للصفحة الثانية.
+        const page1Cutoff = Math.min(items.length, MAX_PAGE1_CAPACITY);
         items.forEach((item, idx) => {
             const tr = document.createElement('tr');
             tr.setAttribute('data-row', idx);
             tr.innerHTML = buildRowHtml(item, idx);
-            itemsTbody.appendChild(tr);
+            (idx < page1Cutoff ? itemsTbody : itemsTbody2).appendChild(tr);
         });
-        if (overflowPage) overflowPage.style.display = 'none';
-        tableSection1.after(summaryAndStampBlock);
 
-        const addRowTarget = itemsTbody;
+        const hasOverflow = items.length > MAX_PAGE1_CAPACITY;
+        if (overflowPage) overflowPage.style.display = hasOverflow ? '' : 'none';
+
+        // عند وجود صفحة ثانية، تنتقل كل العناصر الختامية مجتمعة إلى ما بعد جدولها.
+        if (hasOverflow) {
+            tableSection2.after(summaryAndStampBlock);
+            if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
+        } else {
+            tableSection1.after(summaryAndStampBlock);
+            if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
+        }
+
+        const addRowTarget = hasOverflow ? itemsTbody2 : itemsTbody;
         const addRow = document.createElement('tr');
         addRow.className = 'add-item-table-row no-print';
         addRow.innerHTML = '<td colspan="7"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
