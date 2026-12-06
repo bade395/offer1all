@@ -164,40 +164,66 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.generated-overflow-page').forEach(page => page.remove());
 
         const wrapper = document.getElementById('document-to-pdf');
+        const firstPage = document.querySelector('.page-1');
         const basePage2 = overflowPage;
-        const pageCapacity = 20;
+        const pageCapacity = MAX_PAGE1_CAPACITY;
         const pageChunks = [];
         let remainingItems = Math.max(0, items.length - MAX_PAGE1_CAPACITY);
-        while (remainingItems > 10) {
-            const take = Math.min(pageCapacity, remainingItems - 10);
+        while (remainingItems > 0) {
+            const take = Math.min(pageCapacity, remainingItems);
             pageChunks.push(take);
             remainingItems -= take;
         }
-        if (remainingItems > 0) pageChunks.push(remainingItems);
         const pageCount = 1 + pageChunks.length;
+        const pageNodes = [firstPage];
 
-        // Keep the first two designed pages, then clone the same A4 continuation layout as needed.
-        const pageNodes = [document.querySelector('.page-1')];
-        if (pageCount > 1 && basePage2) {
-            basePage2.style.display = '';
-            basePage2.classList.add('is-visible');
-            pageNodes.push(basePage2);
-        } else if (basePage2) {
+        if (basePage2) {
             basePage2.style.display = 'none';
             basePage2.classList.remove('is-visible');
         }
 
-        for (let pageIndex = 2; pageIndex < pageCount; pageIndex++) {
-            const clone = basePage2.cloneNode(true);
-            clone.removeAttribute('id');
-            clone.classList.remove('page-2');
+        // Continuation pages are cloned from page one so their A4 dimensions,
+        // body margins, title/table typography and fixed header/footer stay identical.
+        const firstBody = firstPage.querySelector('.doc-inner-body');
+        const firstMeta = firstBody?.querySelector('.doc-meta-row');
+        const firstClient = firstBody?.querySelector('.client-section');
+        const reservedIntroHeight = (firstMeta?.getBoundingClientRect().height || 0) +
+            (firstClient?.getBoundingClientRect().height || 0);
+
+        for (let pageIndex = 1; pageIndex < pageCount; pageIndex++) {
+            const clone = firstPage.cloneNode(true);
+            clone.classList.remove('page-1');
             clone.classList.add('generated-overflow-page');
-            clone.style.display = '';
+            clone.removeAttribute('id');
+
             clone.querySelectorAll('[id]').forEach(el => {
                 el.id = el.id + '-page-' + (pageIndex + 1);
             });
+            const meta = clone.querySelector('.doc-meta-row');
+            const client = clone.querySelector('.client-section');
+            if (meta) meta.remove();
+            if (client) client.remove();
+
             const title = clone.querySelector('.doc-title');
             if (title) title.textContent = 'عرض اسعار (تكملة البنود)';
+
+            const titleBar = clone.querySelector('.doc-title-bar');
+            if (titleBar && reservedIntroHeight > 0) {
+                const spacer = document.createElement('div');
+                spacer.className = 'continuation-intro-spacer';
+                spacer.style.height = reservedIntroHeight + 'px';
+                spacer.style.flex = '0 0 auto';
+                titleBar.after(spacer);
+            }
+
+            const clonedSummary = clone.querySelector('#quote-summary-and-stamp-page-' + (pageIndex + 1)) ||
+                clone.querySelector('[id^="quote-summary-and-stamp"]');
+            if (clonedSummary) clonedSummary.remove();
+            const clonedBank = clone.querySelector('.bank-details-section');
+            if (clonedBank) clonedBank.remove();
+
+            const tbody = clone.querySelector('tbody');
+            if (tbody) tbody.innerHTML = '';
             wrapper.appendChild(clone);
             pageNodes.push(clone);
         }
@@ -206,7 +232,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const tbody = page.querySelector('tbody');
             if (!tbody) return;
             tbody.innerHTML = '';
-            const first = pageIndex === 0 ? 0 : MAX_PAGE1_CAPACITY + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
+            const first = pageIndex === 0
+                ? 0
+                : MAX_PAGE1_CAPACITY + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
             const count = pageIndex === 0 ? Math.min(items.length, MAX_PAGE1_CAPACITY) : pageChunks[pageIndex - 1];
             const last = Math.min(items.length, first + count);
             for (let idx = first; idx < last; idx++) {
@@ -217,14 +245,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const hasOverflow = pageCount > 1;
+        // Totals, terms, signature and bank details are rendered exactly once,
+        // after the final page's last item row.
         const lastPage = pageNodes[pageNodes.length - 1];
         const lastTableSection = lastPage?.querySelector('.items-table-section');
         if (lastTableSection && summaryAndStampBlock) {
             lastTableSection.after(summaryAndStampBlock);
-            if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
-        } else if (summaryAndStampBlock) {
-            tableSection1.after(summaryAndStampBlock);
             if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
         }
 
@@ -991,19 +1017,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     printableBody.style.setProperty('overflow', 'hidden', 'important');
                     printableBody.style.setProperty('transform', 'none', 'important');
                 }
-                // Keep continuation pages on their original A4 body bounds and fit their
-                // content only when needed. The first page remains unscaled for readability.
-                if (i > 0 && printableBody && pageFooter) {
-                    const naturalHeight = Math.max(printableBody.scrollHeight, printableBody.getBoundingClientRect().height, 1);
-                    const availableHeight = Math.max(100, pageFooter.getBoundingClientRect().top - printableBody.getBoundingClientRect().top - 8);
-                    const fitScale = Math.min(1, availableHeight / naturalHeight);
-                    if (fitScale < 1) {
-                        printableBody.style.setProperty('transform-origin', 'top left', 'important');
-                        printableBody.style.setProperty('width', 'calc(182mm / ' + fitScale + ')', 'important');
-                        printableBody.style.setProperty('transform', 'scale(' + fitScale + ')', 'important');
-                    }
-                }
-
                 const canvas = await html2canvas(clone, {
                     scale: renderScale, width:A4_WIDTH_PX, height:A4_HEIGHT_PX,
                     windowWidth:A4_WIDTH_PX, windowHeight:A4_HEIGHT_PX,
@@ -1536,23 +1549,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitLiveDocumentForPrint() {
-        // الصفحة الأولى فقط لا تُصغّر؛ صفحات الاستمرار تحتفظ بتخطيط A4 الأصلي.
-        const body = document.querySelector('.page-1 .doc-inner-body');
-        if (!body) return;
-        body.style.setProperty('top', '40mm', 'important');
-        body.style.setProperty('bottom', '16mm', 'important');
-        body.style.setProperty('height', 'auto', 'important');
-        body.style.setProperty('overflow', 'hidden', 'important');
-        body.style.setProperty('transform', 'none', 'important');
-        body.style.setProperty('left', '14mm', 'important');
-        body.style.setProperty('right', '14mm', 'important');
-        body.style.setProperty('width', 'auto', 'important');
+        document.querySelectorAll('#document-to-pdf .a4-page .doc-inner-body').forEach(body => {
+            body.style.setProperty('top', '40mm', 'important');
+            body.style.setProperty('bottom', '16mm', 'important');
+            body.style.setProperty('height', 'auto', 'important');
+            body.style.setProperty('overflow', 'hidden', 'important');
+            body.style.setProperty('transform', 'none', 'important');
+            body.style.setProperty('left', '14mm', 'important');
+            body.style.setProperty('right', '14mm', 'important');
+            body.style.setProperty('width', 'auto', 'important');
+        });
     }
 
     function resetLivePrintFit() {
-        const body = document.querySelector('.page-1 .doc-inner-body');
-        if (!body) return;
-        ['top','bottom','height','overflow','transform-origin','transform','left','right','width'].forEach(prop => body.style.removeProperty(prop));
+        document.querySelectorAll('#document-to-pdf .a4-page .doc-inner-body').forEach(body => {
+            ['top','bottom','height','overflow','transform-origin','transform','left','right','width']
+                .forEach(prop => body.style.removeProperty(prop));
+        });
     }
 
     window.addEventListener('beforeprint', fitLiveDocumentForPrint);
