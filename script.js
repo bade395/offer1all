@@ -168,11 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const basePage2 = overflowPage;
         const pageNodes = [firstPage];
         const firstBody = firstPage.querySelector('.doc-inner-body');
-        const firstMeta = firstBody?.querySelector('.doc-meta-row');
-        const firstClient = firstBody?.querySelector('.client-section');
-        const reservedIntroHeight = (firstMeta?.getBoundingClientRect().height || 0) +
-            (firstClient?.getBoundingClientRect().height || 0);
-
         if (basePage2) {
             basePage2.style.display = 'none';
             basePage2.classList.remove('is-visible');
@@ -189,16 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             clone.querySelector('.doc-meta-row')?.remove();
             clone.querySelector('.client-section')?.remove();
-            const title = clone.querySelector('.doc-title');
-            if (title) title.textContent = 'عرض اسعار (تكملة البنود)';
-
-            const titleBar = clone.querySelector('.doc-title-bar');
-            if (titleBar && reservedIntroHeight > 0) {
-                const spacer = document.createElement('div');
-                spacer.className = 'continuation-intro-spacer';
-                spacer.style.cssText = 'height:' + reservedIntroHeight + 'px;flex:0 0 auto;';
-                titleBar.after(spacer);
-            }
+            // Continuation pages start the table at the former title position:
+            // no repeated "continuation" heading and no artificial intro spacer.
+            clone.querySelector('.doc-title-bar')?.remove();
 
             clone.querySelector('[id^="quote-summary-and-stamp"]')?.remove();
             clone.querySelector('.bank-details-section')?.remove();
