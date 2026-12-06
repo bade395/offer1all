@@ -933,7 +933,7 @@ body.rendering-pdf .a4-page {
         resize: none !important;
     }
 
-    #page-overflow-items {
+    #page-overflow-items:not(.is-visible) {
         display: none !important;
     }
 
