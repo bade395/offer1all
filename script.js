@@ -980,14 +980,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const printableBody = clone.querySelector('.doc-inner-body');
+                const pageFooter = clone.querySelector('.doc-footer-fixed');
                 if (printableBody) {
                     printableBody.style.setProperty('top', '40mm', 'important');
-                    printableBody.style.setProperty('bottom', 'auto', 'important');
+                    printableBody.style.setProperty('left', '14mm', 'important');
+                    printableBody.style.setProperty('right', '14mm', 'important');
+                    printableBody.style.setProperty('bottom', '16mm', 'important');
                     printableBody.style.setProperty('height', 'auto', 'important');
-                    printableBody.style.setProperty('overflow', 'visible', 'important');
+                    printableBody.style.setProperty('width', 'auto', 'important');
+                    printableBody.style.setProperty('overflow', 'hidden', 'important');
                     printableBody.style.setProperty('transform', 'none', 'important');
-                    printableBody.style.setProperty('right', 'auto', 'important');
-                    printableBody.style.setProperty('width', '182mm', 'important');
+                }
+                // Keep continuation pages on their original A4 body bounds and fit their
+                // content only when needed. The first page remains unscaled for readability.
+                if (i > 0 && printableBody && pageFooter) {
+                    const naturalHeight = Math.max(printableBody.scrollHeight, printableBody.getBoundingClientRect().height, 1);
+                    const availableHeight = Math.max(100, pageFooter.getBoundingClientRect().top - printableBody.getBoundingClientRect().top - 8);
+                    const fitScale = Math.min(1, availableHeight / naturalHeight);
+                    if (fitScale < 1) {
+                        printableBody.style.setProperty('transform-origin', 'top left', 'important');
+                        printableBody.style.setProperty('width', 'calc(182mm / ' + fitScale + ')', 'important');
+                        printableBody.style.setProperty('transform', 'scale(' + fitScale + ')', 'important');
+                    }
                 }
 
                 const canvas = await html2canvas(clone, {
@@ -1522,22 +1536,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function fitLiveDocumentForPrint() {
-        // لا نصغّر الصفحة الأولى عند الطباعة؛ توزيع البنود على صفحات إضافية يحافظ على وضوح الخط.
-        document.querySelectorAll('.a4-page .doc-inner-body').forEach(body => {
-            body.style.setProperty('top', '40mm', 'important');
-            body.style.setProperty('bottom', 'auto', 'important');
-            body.style.setProperty('height', 'auto', 'important');
-            body.style.setProperty('overflow', 'visible', 'important');
-            body.style.setProperty('transform', 'none', 'important');
-            body.style.setProperty('right', 'auto', 'important');
-            body.style.setProperty('width', '182mm', 'important');
-        });
+        // الصفحة الأولى فقط لا تُصغّر؛ صفحات الاستمرار تحتفظ بتخطيط A4 الأصلي.
+        const body = document.querySelector('.page-1 .doc-inner-body');
+        if (!body) return;
+        body.style.setProperty('top', '40mm', 'important');
+        body.style.setProperty('bottom', '16mm', 'important');
+        body.style.setProperty('height', 'auto', 'important');
+        body.style.setProperty('overflow', 'hidden', 'important');
+        body.style.setProperty('transform', 'none', 'important');
+        body.style.setProperty('left', '14mm', 'important');
+        body.style.setProperty('right', '14mm', 'important');
+        body.style.setProperty('width', 'auto', 'important');
     }
 
     function resetLivePrintFit() {
-        document.querySelectorAll('.a4-page .doc-inner-body').forEach(body => {
-            ['top','bottom','height','overflow','transform-origin','transform','right','width'].forEach(prop => body.style.removeProperty(prop));
-        });
+        const body = document.querySelector('.page-1 .doc-inner-body');
+        if (!body) return;
+        ['top','bottom','height','overflow','transform-origin','transform','left','right','width'].forEach(prop => body.style.removeProperty(prop));
     }
 
     window.addEventListener('beforeprint', fitLiveDocumentForPrint);
