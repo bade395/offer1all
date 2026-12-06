@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnExportPdfMobile = document.getElementById('btn-export-pdf-mobile');
     const btnExportPdfDesktop = document.getElementById('btn-export-pdf-desktop');
 
-    const MAX_PAGE1_CAPACITY = 20;
+    const MAX_PAGE1_CAPACITY = 12;
 
     function formatMoney(amount, decimals = 2) {
         if (isNaN(amount) || amount === 0) return '0.00';
@@ -165,9 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const wrapper = document.getElementById('document-to-pdf');
         const basePage2 = overflowPage;
-        const pageCapacity = MAX_PAGE1_CAPACITY;
+        const pageCapacity = 20;
         const pageChunks = [];
-        let remainingItems = Math.max(0, items.length - pageCapacity);
+        let remainingItems = Math.max(0, items.length - MAX_PAGE1_CAPACITY);
         while (remainingItems > 10) {
             const take = Math.min(pageCapacity, remainingItems - 10);
             pageChunks.push(take);
@@ -206,8 +206,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const tbody = page.querySelector('tbody');
             if (!tbody) return;
             tbody.innerHTML = '';
-            const first = pageIndex === 0 ? 0 : pageCapacity + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
-            const count = pageIndex === 0 ? Math.min(items.length, pageCapacity) : pageChunks[pageIndex - 1];
+            const first = pageIndex === 0 ? 0 : MAX_PAGE1_CAPACITY + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
+            const count = pageIndex === 0 ? Math.min(items.length, MAX_PAGE1_CAPACITY) : pageChunks[pageIndex - 1];
             const last = Math.min(items.length, first + count);
             for (let idx = first; idx < last; idx++) {
                 const tr = document.createElement('tr');
