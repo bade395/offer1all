@@ -172,9 +172,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const pageNodes = [document.querySelector('.page-1')];
         if (pageCount > 1 && basePage2) {
             basePage2.style.display = '';
+            basePage2.classList.add('is-visible');
             pageNodes.push(basePage2);
         } else if (basePage2) {
             basePage2.style.display = 'none';
+            basePage2.classList.remove('is-visible');
         }
 
         for (let pageIndex = 2; pageIndex < pageCount; pageIndex++) {
