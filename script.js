@@ -166,44 +166,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.getElementById('document-to-pdf');
         const firstPage = document.querySelector('.page-1');
         const basePage2 = overflowPage;
-        const pageCapacity = MAX_PAGE1_CAPACITY;
-        const pageChunks = [];
-        let remainingItems = Math.max(0, items.length - MAX_PAGE1_CAPACITY);
-        while (remainingItems > 0) {
-            const take = Math.min(pageCapacity, remainingItems);
-            pageChunks.push(take);
-            remainingItems -= take;
-        }
-        const pageCount = 1 + pageChunks.length;
         const pageNodes = [firstPage];
-
-        if (basePage2) {
-            basePage2.style.display = 'none';
-            basePage2.classList.remove('is-visible');
-        }
-
-        // Continuation pages are cloned from page one so their A4 dimensions,
-        // body margins, title/table typography and fixed header/footer stay identical.
         const firstBody = firstPage.querySelector('.doc-inner-body');
         const firstMeta = firstBody?.querySelector('.doc-meta-row');
         const firstClient = firstBody?.querySelector('.client-section');
         const reservedIntroHeight = (firstMeta?.getBoundingClientRect().height || 0) +
             (firstClient?.getBoundingClientRect().height || 0);
 
-        for (let pageIndex = 1; pageIndex < pageCount; pageIndex++) {
+        if (basePage2) {
+            basePage2.style.display = 'none';
+            basePage2.classList.remove('is-visible');
+        }
+
+        function createContinuationPage(pageIndex) {
             const clone = firstPage.cloneNode(true);
             clone.classList.remove('page-1');
             clone.classList.add('generated-overflow-page');
             clone.removeAttribute('id');
-
             clone.querySelectorAll('[id]').forEach(el => {
                 el.id = el.id + '-page-' + (pageIndex + 1);
             });
-            const meta = clone.querySelector('.doc-meta-row');
-            const client = clone.querySelector('.client-section');
-            if (meta) meta.remove();
-            if (client) client.remove();
 
+            clone.querySelector('.doc-meta-row')?.remove();
+            clone.querySelector('.client-section')?.remove();
             const title = clone.querySelector('.doc-title');
             if (title) title.textContent = 'عرض اسعار (تكملة البنود)';
 
@@ -211,60 +196,94 @@ document.addEventListener('DOMContentLoaded', () => {
             if (titleBar && reservedIntroHeight > 0) {
                 const spacer = document.createElement('div');
                 spacer.className = 'continuation-intro-spacer';
-                spacer.style.height = reservedIntroHeight + 'px';
-                spacer.style.flex = '0 0 auto';
+                spacer.style.cssText = 'height:' + reservedIntroHeight + 'px;flex:0 0 auto;';
                 titleBar.after(spacer);
             }
 
-            const clonedSummary = clone.querySelector('#quote-summary-and-stamp-page-' + (pageIndex + 1)) ||
-                clone.querySelector('[id^="quote-summary-and-stamp"]');
-            if (clonedSummary) clonedSummary.remove();
-            const clonedBank = clone.querySelector('.bank-details-section');
-            if (clonedBank) clonedBank.remove();
-
+            clone.querySelector('[id^="quote-summary-and-stamp"]')?.remove();
+            clone.querySelector('.bank-details-section')?.remove();
             const tbody = clone.querySelector('tbody');
             if (tbody) tbody.innerHTML = '';
             wrapper.appendChild(clone);
             pageNodes.push(clone);
+            return clone;
         }
 
-        pageNodes.forEach((page, pageIndex) => {
-            const tbody = page.querySelector('tbody');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-            const first = pageIndex === 0
-                ? 0
-                : MAX_PAGE1_CAPACITY + pageChunks.slice(0, pageIndex - 1).reduce((sum, count) => sum + count, 0);
-            const count = pageIndex === 0 ? Math.min(items.length, MAX_PAGE1_CAPACITY) : pageChunks[pageIndex - 1];
-            const last = Math.min(items.length, first + count);
-            for (let idx = first; idx < last; idx++) {
-                const tr = document.createElement('tr');
-                tr.setAttribute('data-row', idx);
-                tr.innerHTML = buildRowHtml(items[idx], idx);
-                tbody.appendChild(tr);
+        function getPageParts(page) {
+            return {
+                body: page.querySelector('.doc-inner-body'),
+                table: page.querySelector('.items-table-section'),
+                tbody: page.querySelector('tbody')
+            };
+        }
+
+        // Pack rows by measured rendered height, not a fixed row count. Each row
+        // stays intact and pages use the same typography and printable body bounds.
+        let currentPage = firstPage;
+        let currentParts = getPageParts(currentPage);
+        items.forEach((item, index) => {
+            const tr = document.createElement('tr');
+            tr.setAttribute('data-row', index);
+            tr.innerHTML = buildRowHtml(item, index);
+            currentParts.tbody.appendChild(tr);
+            const statement = tr.querySelector('.statement-input');
+            if (statement) {
+                statement.value = String(item.carType ?? '');
+                resizeStatementInput(statement);
+            }
+
+            const bodyBottom = currentParts.body.getBoundingClientRect().bottom;
+            const rowBottom = tr.getBoundingClientRect().bottom;
+            if (rowBottom > bodyBottom - 2 && currentParts.tbody.rows.length > 1) {
+                tr.remove();
+                currentPage = createContinuationPage(pageNodes.length);
+                currentParts = getPageParts(currentPage);
+                currentParts.tbody.appendChild(tr);
+            } else if (rowBottom > bodyBottom - 2 && currentParts.tbody.rows.length === 1 && pageNodes.length === 1) {
+                // The first page has less usable room because it carries client details.
+                // Keep its first row intact and continue subsequent rows on a fresh page.
+                currentPage = createContinuationPage(pageNodes.length);
+                currentParts = getPageParts(currentPage);
+                currentParts.tbody.appendChild(tr);
             }
         });
 
-        // Totals, terms, signature and bank details are rendered exactly once,
-        // after the final page's last item row.
-        const lastPage = pageNodes[pageNodes.length - 1];
-        const lastTableSection = lastPage?.querySelector('.items-table-section');
-        if (lastTableSection && summaryAndStampBlock) {
-            lastTableSection.after(summaryAndStampBlock);
-            if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
+        // Move the closing blocks to the final page only. If they do not fit,
+        // move complete rows to a new continuation page until the closing area fits.
+        let lastPage = pageNodes[pageNodes.length - 1];
+        const attachClosingBlocks = () => {
+            const parts = getPageParts(lastPage);
+            if (parts.table && summaryAndStampBlock) {
+                parts.table.after(summaryAndStampBlock);
+                if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
+            }
+            return parts;
+        };
+
+        let lastParts = attachClosingBlocks();
+        let closingBottom = bankDetailsBlock
+            ? bankDetailsBlock.getBoundingClientRect().bottom
+            : summaryAndStampBlock?.getBoundingClientRect().bottom || 0;
+        let safety = 0;
+        while (closingBottom > lastParts.body.getBoundingClientRect().bottom - 2 &&
+               lastParts.tbody.rows.length > 0 && safety++ < items.length) {
+            const movedRow = lastParts.tbody.rows[lastParts.tbody.rows.length - 1];
+            movedRow.remove();
+            lastPage = createContinuationPage(pageNodes.length);
+            lastParts = getPageParts(lastPage);
+            lastParts.tbody.appendChild(movedRow);
+            lastParts = attachClosingBlocks();
+            closingBottom = bankDetailsBlock
+                ? bankDetailsBlock.getBoundingClientRect().bottom
+                : summaryAndStampBlock?.getBoundingClientRect().bottom || 0;
         }
 
-        const addRowTarget = pageNodes[0].querySelector('tbody');
+        const addRowTarget = getPageParts(firstPage).tbody;
         const addRow = document.createElement('tr');
         addRow.className = 'add-item-table-row no-print';
         addRow.innerHTML = '<td colspan="7"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
         addRowTarget.appendChild(addRow);
 
-        document.querySelectorAll('.statement-input').forEach(field => {
-            const idx = Number(field.getAttribute('data-index'));
-            field.value = String(items[idx]?.carType ?? '');
-            resizeStatementInput(field);
-        });
         updateTotals();
         attachInputListeners();
     }
