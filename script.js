@@ -84,8 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateTotals() {
         let totalNet = 0, totalVat = 0, totalGrand = 0;
-        const page1Count = Math.min(items.length, MAX_PAGE1_CAPACITY);
-
         items.forEach((item, index) => {
             const qty = parseNum(item.quantity, false);
             const price = parseNum(item.rentalPrice, true);
@@ -98,10 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
             totalVat += lineVat;
             totalGrand += lineGrand;
 
-            let row = itemsTbody.rows[index];
-            if (!row && itemsTbody2) {
-                row = itemsTbody2.rows[index - page1Count];
-            }
+            const row = document.querySelector('tr[data-row="' + index + '"]');
 
             if (row) {
                 row.cells[3].textContent = formatMoney(lineTotal, 2);
@@ -166,29 +161,63 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderItems() {
         itemsTbody.innerHTML = '';
         if (itemsTbody2) itemsTbody2.innerHTML = '';
+        document.querySelectorAll('.generated-overflow-page').forEach(page => page.remove());
 
-        // الصفحة الأولى تستوعب حتى 20 بنداً، وما يزيد ينتقل للصفحة الثانية.
-        const page1Cutoff = Math.min(items.length, MAX_PAGE1_CAPACITY);
-        items.forEach((item, idx) => {
-            const tr = document.createElement('tr');
-            tr.setAttribute('data-row', idx);
-            tr.innerHTML = buildRowHtml(item, idx);
-            (idx < page1Cutoff ? itemsTbody : itemsTbody2).appendChild(tr);
+        const wrapper = document.getElementById('document-to-pdf');
+        const basePage2 = overflowPage;
+        const pageCapacity = MAX_PAGE1_CAPACITY;
+        const pageCount = Math.max(1, Math.ceil(items.length / pageCapacity));
+
+        // Keep the first two designed pages, then clone the same A4 continuation layout as needed.
+        const pageNodes = [document.querySelector('.page-1')];
+        if (pageCount > 1 && basePage2) {
+            basePage2.style.display = '';
+            pageNodes.push(basePage2);
+        } else if (basePage2) {
+            basePage2.style.display = 'none';
+        }
+
+        for (let pageIndex = 2; pageIndex < pageCount; pageIndex++) {
+            const clone = basePage2.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.classList.remove('page-2');
+            clone.classList.add('generated-overflow-page');
+            clone.style.display = '';
+            clone.querySelectorAll('[id]').forEach(el => {
+                el.id = el.id + '-page-' + (pageIndex + 1);
+            });
+            const title = clone.querySelector('.doc-title');
+            if (title) title.textContent = 'عرض اسعار (تكملة البنود)';
+            wrapper.appendChild(clone);
+            pageNodes.push(clone);
+        }
+
+        pageNodes.forEach((page, pageIndex) => {
+            const tbody = page.querySelector('tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const first = pageIndex * pageCapacity;
+            const last = Math.min(items.length, first + pageCapacity);
+            for (let idx = first; idx < last; idx++) {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-row', idx);
+                tr.innerHTML = buildRowHtml(items[idx], idx);
+                tbody.appendChild(tr);
+            }
         });
 
-        const hasOverflow = items.length > MAX_PAGE1_CAPACITY;
-        if (overflowPage) overflowPage.style.display = hasOverflow ? '' : 'none';
-
-        // عند وجود صفحة ثانية، تنتقل كل العناصر الختامية مجتمعة إلى ما بعد جدولها.
-        if (hasOverflow) {
-            tableSection2.after(summaryAndStampBlock);
+        const hasOverflow = pageCount > 1;
+        const lastPage = pageNodes[pageNodes.length - 1];
+        const lastTableSection = lastPage?.querySelector('.items-table-section');
+        if (lastTableSection && summaryAndStampBlock) {
+            lastTableSection.after(summaryAndStampBlock);
             if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
-        } else {
+        } else if (summaryAndStampBlock) {
             tableSection1.after(summaryAndStampBlock);
             if (bankDetailsBlock) summaryAndStampBlock.after(bankDetailsBlock);
         }
 
-        const addRowTarget = hasOverflow ? itemsTbody2 : itemsTbody;
+        const addRowTarget = pageNodes[0].querySelector('tbody');
         const addRow = document.createElement('tr');
         addRow.className = 'add-item-table-row no-print';
         addRow.innerHTML = '<td colspan="7"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
