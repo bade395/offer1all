@@ -239,12 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentPage = createContinuationPage(pageNodes.length);
                 currentParts = getPageParts(currentPage);
                 currentParts.tbody.appendChild(tr);
-            } else if (rowBottom > bodyBottom - 2 && currentParts.tbody.rows.length === 1 && pageNodes.length === 1) {
-                // The first page has less usable room because it carries client details.
-                // Keep its first row intact and continue subsequent rows on a fresh page.
-                currentPage = createContinuationPage(pageNodes.length);
-                currentParts = getPageParts(currentPage);
-                currentParts.tbody.appendChild(tr);
             }
         });
 
