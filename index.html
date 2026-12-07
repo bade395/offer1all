@@ -52,6 +52,7 @@
                     <span aria-hidden="true">📋</span>
                     سجل العروض
                 </button>
+                <button type="button" class="btn btn-agreements manager-only" id="btn-open-agreements" hidden>📑 اتفاقيات الالتزام</button>
                 <button type="button" class="btn btn-print" id="btn-print">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                     طباعة العرض
@@ -266,6 +267,114 @@
         </div>
 
         </main>
+
+
+    <section id="agreement-workspace" class="agreement-workspace no-print" hidden>
+      <div class="agreement-toolbar">
+        <div><h2>إدارة اتفاقيات الالتزام</h2><p>إنشاء الاتفاقيات وحفظها ومراجعتها وإصدار نسخة للطباعة أو PDF.</p></div>
+        <div class="agreement-toolbar-actions">
+          <button type="button" class="btn btn-history" id="btn-agreement-home">العودة لعروض الأسعار</button>
+          <button type="button" class="btn btn-add" id="btn-agreement-new">＋ اتفاقية جديدة</button>
+          <button type="button" class="btn btn-save-quote" id="btn-agreement-save">💾 حفظ الاتفاقية</button>
+          <button type="button" class="btn btn-add" id="btn-agreement-add-clause">＋ إضافة بند</button>
+          <button type="button" class="btn btn-print" id="btn-agreement-print">طباعة / PDF</button>
+          <button type="button" class="btn btn-design" id="btn-agreement-design-toggle">🎨 تخصيص التصميم</button>
+        </div>
+      </div>
+      <section id="agreement-design-panel" class="agreement-design-panel" hidden>
+        <div class="agreement-design-head">
+          <div><h3>محرر تصميم الاتفاقية</h3><p>اضغط على الخلفية أو الشعار في المعاينة لتغييره، أو عدّل بيانات الترويسة والتذييل من هنا.</p></div>
+          <button type="button" class="btn btn-history" id="btn-agreement-design-close">إغلاق</button>
+        </div>
+        <div class="agreement-design-grid">
+          <label>اسم الشركة<input id="design-company-name" data-design-field="company_name" type="text"></label>
+          <label>السجل التجاري<input id="design-cr-number" data-design-field="cr_number" type="text"></label>
+          <label>الرقم الضريبي<input id="design-vat-number" data-design-field="vat_number" type="text"></label>
+          <label>العنوان في التذييل<input id="design-address" data-design-field="address" type="text"></label>
+          <label>البريد الإلكتروني<input id="design-email" data-design-field="email" type="text"></label>
+          <label>أرقام التواصل<input id="design-phones" data-design-field="phones" type="text"></label>
+        </div>
+        <div class="agreement-design-actions">
+          <button type="button" class="btn btn-add" id="btn-design-background">🖼️ تغيير الخلفية</button>
+          <button type="button" class="btn btn-add" id="btn-design-logo">🏷️ تغيير الشعار</button>
+          <button type="button" class="btn btn-history" id="btn-design-reset-images">استعادة صور التصميم الأساسي</button>
+          <input id="design-background-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+          <input id="design-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+        </div>
+        <div class="agreement-design-library">
+          <label>التصميمات المحفوظة<select id="agreement-design-select"><option value="">جاري تحميل التصميمات...</option></select></label>
+          <label>اسم التصميم الجديد / المحفوظ<input id="agreement-design-name" type="text" placeholder="مثال: تصميم رسمي ذهبي"></label>
+          <div class="agreement-design-actions">
+            <button type="button" class="btn btn-save-quote" id="btn-design-save-as">💾 حفظ باسم</button>
+            <button type="button" class="btn btn-add" id="btn-design-save">حفظ التعديلات</button>
+            <button type="button" class="btn btn-history" id="btn-design-apply">تطبيق التصميم</button>
+            <button type="button" class="btn btn-add" id="btn-design-default">تعيين كافتراضي</button>
+            <button type="button" class="btn btn-reset" id="btn-design-restore">↩ استعادة الأساسي</button>
+            <button type="button" class="btn btn-reset" id="btn-design-delete">حذف التصميم</button>
+          </div>
+          <p id="agreement-design-status" class="agreement-design-status" role="status">يتم حفظ التصميمات في قاعدة البيانات السحابية.</p>
+        </div>
+      </section>
+      <div class="agreement-layout">
+        <aside class="agreement-list-panel">
+          <h3>الاتفاقيات المحفوظة</h3>
+          <input id="agreement-search" type="search" placeholder="بحث برقم الاتفاقية أو الاسم">
+          <div id="agreement-list-status" class="quote-history-status">جاري تحميل الاتفاقيات...</div>
+          <div id="agreement-list" class="agreement-list"></div>
+        </aside>
+        <div class="agreement-editor">
+          <div class="agreement-input-page a4-page">
+            <header class="doc-header-fixed">
+              <div class="company-brand">
+                <h1 class="company-title">النسر الثاقب</h1>
+                <p class="company-sub">السجل التجاري 7054465872</p>
+                <p class="company-sub">الرقم الضريبي 314823033100003</p>
+              </div>
+              <div class="company-logo"><img src="https://i.postimg.cc/Pfm5Rvd0/logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div>
+            </header>
+            <form id="agreement-form" class="agreement-inline-form" autocomplete="off">
+              <input type="hidden" id="agreement-id">
+              <div class="doc-title-bar"><h2 class="doc-title">اتفاقية إقرار والتزام مالي</h2></div>
+              <div class="agreement-fields">
+                <div class="agreement-form-heading wide">بيانات الاتفاقية</div>
+                <label>رقم الاتفاقية<input id="ag-number" class="editable-field" required></label>
+                <label>تاريخ الاتفاقية<input id="ag-date" class="editable-field" type="date" required></label>
+                <label class="wide">عنوان الاتفاقية<input id="ag-title" class="editable-field" value="اتفاقية إقرار والتزام مالي" required></label>
+                <div class="agreement-form-heading wide">أولاً: بيانات الطرف الأول (صاحب الحق)</div>
+                <label>الاسم / اسم المنشأة<input id="ag-first-name" class="editable-field" required></label>
+                <label>رقم الهوية / السجل التجاري<input id="ag-first-id" class="editable-field"></label>
+                <label>العنوان الوطني<input id="ag-first-address" class="editable-field"></label>
+                <label>رقم الجوال والبريد الإلكتروني<input id="ag-first-phone" class="editable-field"></label>
+                <div class="agreement-form-heading wide">ثانياً: بيانات الطرف الثاني (الملتزم)</div>
+                <label>الاسم / اسم المنشأة<input id="ag-second-name" class="editable-field" required></label>
+                <label>رقم الهوية / السجل التجاري<input id="ag-second-id" class="editable-field"></label>
+                <label>العنوان الوطني<input id="ag-second-address" class="editable-field"></label>
+                <label>رقم الجوال والبريد الإلكتروني<input id="ag-second-phone" class="editable-field"></label>
+                <div class="agreement-form-heading wide">ثالثاً: موضوع الالتزام ومصدره</div>
+                <label>نوع الالتزام<select id="ag-kind" class="editable-field"><option value="fixed">مبلغ ثابت</option><option value="percentage">نسبة مئوية</option></select></label>
+                <label>قيمة الالتزام بالريال<input id="ag-amount" class="editable-field" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثال: 25000"></label>
+                <label>النسبة المئوية (%)<input id="ag-percent" class="editable-field" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="تستخدم عند اختيار النسبة"></label>
+                <label>أساس احتساب النسبة<input id="ag-basis" class="editable-field" placeholder="حدد الوعاء وطريقة الحساب والاستبعادات"></label>
+                <label class="wide">سبب نشوء الالتزام ووصفه التفصيلي<input id="ag-description" class="editable-field" placeholder="العقد أو الفاتورة أو الخدمة أو الواقعة المنشئة للالتزام"></label>
+                <label class="wide">المستندات المؤيدة وأرقامها وتواريخها<input id="ag-evidence" class="editable-field" placeholder="أرقام العقود والفواتير ومحاضر الاستلام والمرفقات"></label>
+                <div class="agreement-form-heading wide">رابعاً: آلية السداد والاستحقاق</div>
+                <label>طريقة السداد<select id="ag-payment" class="editable-field"><option>تحويل بنكي</option><option>نقداً بموجب سند قبض</option><option>دفعات / أقساط</option><option>أخرى</option></select></label>
+                <label>تاريخ أول استحقاق<input id="ag-first-due" class="editable-field" type="date"></label>
+                <label class="wide">جدول السداد ومواعيد وقيمة كل دفعة<input id="ag-schedule" class="editable-field" placeholder="حدد قيمة كل قسط وتاريخ استحقاقه بدقة"></label>
+                <label class="wide">بيانات الحساب البنكي واسم المستفيد والآيبان<input id="ag-bank" class="editable-field"></label>
+                <div class="agreement-form-heading wide">خامساً: أحكام إضافية</div>
+                <label class="wide">شروط خاصة متفق عليها<input id="ag-extra" class="editable-field"></label>
+                <label>مدينة تحرير الاتفاقية<input id="ag-city" class="editable-field" value="الرياض"></label>
+                <label>عدد النسخ الأصلية<input id="ag-copies" class="editable-field" value="نسختان أصليتان"></label>
+                </div>
+              <p class="agreement-legal-note">يرجى مراجعة البيانات والمستندات قبل التوقيع. هذه صيغة تعاقدية عامة وليست استشارة قانونية؛ ولا يكتسب العقد صفة السند التنفيذي لمجرد توقيعه، بل وفق متطلبات النظام والتوثيق المعتمد.</p>
+            </form>
+            <footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0501767213 - 0510484749</span></div></footer>
+          </div>
+          <article id="agreement-print-sheet" class="agreement-print-sheet" dir="rtl"></article>
+        </div>
+      </div>
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
