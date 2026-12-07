@@ -433,6 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnSaveQuote = document.getElementById('btn-save-quote');
     const btnHistory = document.getElementById('btn-history');
+    const btnOpenAgreements = document.getElementById('btn-open-agreements');
     const btnManagerLogin = document.getElementById('btn-manager-login');
     const historyModal = document.getElementById('quote-history-modal');
     const btnCloseHistory = document.getElementById('btn-close-history');
@@ -2217,7 +2218,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Agreements: manager-only workspace, persisted in Supabase with RLS.
     const agreementWorkspace = document.getElementById('agreement-workspace');
-    const btnOpenAgreements = document.getElementById('btn-open-agreements');
     const agreementForm = document.getElementById('agreement-form');
     const agreementList = document.getElementById('agreement-list');
     const agreementStatus = document.getElementById('agreement-list-status');
