@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateTotals() {
         let totalNet = 0, totalVat = 0, totalGrand = 0;
         items.forEach((item, index) => {
-            const qty = parseNum(item.quantity, false);
+            const qty = parseNum(item.quantity, true);
             const price = parseNum(item.rentalPrice, true);
             
             const lineTotal = qty * price;
@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function buildRowHtml(item, index) {
-        const qty = parseNum(item.quantity, false);
+        const qty = parseNum(item.quantity, true);
         const price = parseNum(item.rentalPrice, true);
         const lineTotal = qty * price;
         const lineVat = lineTotal * 0.15;
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
             <td>${carFieldHtml}</td>
             <td>
-                <input type="text" inputmode="numeric" class="editable-field table-input" value="${item.quantity}" data-index="${index}" data-key="quantity" placeholder="0">
+                <input type="text" inputmode="decimal" class="editable-field table-input" value="${item.quantity}" data-index="${index}" data-key="quantity" placeholder="0">
             </td>
             
             
@@ -467,7 +467,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function calculateQuoteTotals() {
         return items.reduce((totals, item) => {
-            const qty = parseNum(item.quantity, false);
+            const qty = parseNum(item.quantity, true);
             const price = parseNum(item.rentalPrice, true);
             const net = qty * price;
             const vat = net * 0.15;
