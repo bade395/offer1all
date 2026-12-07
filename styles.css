@@ -1255,3 +1255,289 @@ body.rendering-pdf .a4-page {
         resize: none !important;
     }
 }
+
+
+/* Commitment agreements workspace copied from offerj */
+.btn-agreements { background:#8a6b16; color:#fff; }
+.agreement-workspace { max-width:none; margin:0 auto; padding:18px 18px 42px; color:#172033; }
+.agreement-workspace[hidden] { display:none !important; }
+.agreement-toolbar { display:flex; justify-content:space-between; align-items:center; gap:16px; max-width:1200px; margin:0 auto 18px; padding:18px 20px; background:#fff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 4px 16px rgba(15,23,42,.08); }
+.agreement-toolbar h2 { margin:0 0 6px; color:#263449; }
+.agreement-toolbar p { margin:0; color:#64748b; }
+.agreement-toolbar-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.agreement-layout { display:flex !important; flex-direction:column; gap:16px; max-width:1200px; margin:0 auto; }
+.agreement-list-panel,.agreement-editor { min-width:0; }
+.agreement-list-panel { order:2; background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; }
+.agreement-list-panel h3 { margin:0 0 12px; }
+.agreement-list-panel input { width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font:inherit; box-sizing:border-box; }
+.agreement-list { display:grid; gap:8px; margin-top:12px; }
+.agreement-list-item { display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid #e2e8f0; border-radius:9px; padding:10px; }
+.agreement-list-item small { display:block; color:#64748b; margin-top:4px; }
+.agreement-list-actions { display:flex; gap:5px; }
+.agreement-list-actions button { border:0; border-radius:6px; padding:6px 9px; cursor:pointer; background:#e2e8f0; font:inherit; }
+.agreement-list-actions button:last-child { background:#fee2e2; color:#991b1b; }
+.agreement-empty { color:#64748b; text-align:center; }
+.agreement-editor { order:1; display:flex; flex-direction:column; align-items:center; gap:18px; padding:0; background:transparent; border:0; box-shadow:none; }
+.agreement-print-sheet { display:flex !important; flex-direction:column; align-items:center; gap:18px; width:100%; margin:0; padding:0; background:transparent; }
+.agreement-live-page.a4-page { position:relative; flex:none; width:min(210mm,calc(100vw - 36px)); height:297mm; min-height:297mm; max-height:297mm; margin:0 auto; padding:0; overflow:hidden; background:url('https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg') no-repeat center center / 100% 100% !important; box-shadow:0 8px 28px rgba(15,23,42,.18); border:1px solid #d8dee8; break-after:page; page-break-after:always; }
+.agreement-live-page .doc-header-fixed { position:absolute; top:5mm; left:14mm; right:14mm; height:26mm; }
+.agreement-live-page .doc-footer-fixed { position:absolute; left:14mm; right:14mm; bottom:5mm; margin:0; }
+.agreement-live-page .agreement-print-content { position:absolute; top:40mm; left:14mm; right:14mm; bottom:22mm; overflow:hidden; color:#1f2937; font-family:'Tajawal',Arial,sans-serif; font-size:11.5px; line-height:1.62; overflow-wrap:anywhere; }
+.agreement-print-content[contenteditable="true"] { outline:1px dashed transparent; outline-offset:3px; border-radius:4px; }
+.agreement-print-content[contenteditable="true"]:focus { outline-color:rgba(178,138,32,.6); }
+.agreement-print-content .doc-title-bar { margin-bottom:8px; }
+.agreement-print-content .doc-title { font-size:19px; }
+.agreement-print-content p { margin:5px 0; text-align:justify; }
+.agreement-meta { display:flex; justify-content:space-between; gap:12px; margin:8px 0; padding:5px 0; border-bottom:1px solid #9eacba; font-size:11px; }
+.agreement-parties { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:9px 0; }
+.agreement-party { border:1px solid #9eacba; padding:7px; margin-top:5px; line-height:1.65; font-size:10.5px; }
+.agreement-print-content h3 { color:#173c62; border-bottom:1px solid #b28a20; padding-bottom:3px; margin:9px 0 5px; font-size:13px; }
+.agreement-clause { position:relative; margin:4px 0 6px !important; padding:2px 25px 2px 4px; text-align:justify; line-height:1.58; }
+.agreement-clause-number { display:inline-block; min-width:22px; color:#8a6b16; }
+.agreement-clause-text { outline:none; }
+.agreement-clause-remove { position:absolute; inset-inline-start:0; top:1px; width:20px; height:20px; border:0; border-radius:50%; background:#fee2e2; color:#991b1b; cursor:pointer; font:700 16px/1 Arial,sans-serif; }
+.agreement-signatures { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; break-inside:avoid; }
+.agreement-signatures section { border:1px solid #9eacba; padding:8px; min-height:92px; }
+.agreement-signatures h3 { margin-top:0; }
+.agreement-input-page,.agreement-inline-form,.agreement-legal-note { display:none !important; }
+body.agreement-mode .control-actions > *:not(#btn-open-agreements):not(#btn-history):not(#btn-manager-login) { display:none !important; }
+body.agreement-mode .brand-badge span { font-size:1rem; }
+@media(max-width:850px) {
+ .agreement-toolbar { align-items:flex-start; flex-direction:column; }
+ .agreement-toolbar-actions { width:100%; }
+ .agreement-toolbar-actions .btn { flex:1 1 auto; justify-content:center; }
+}
+@media(max-width:650px) {
+ .agreement-workspace { padding:10px 6px 28px; }
+ .agreement-toolbar { padding:12px; }
+ .agreement-live-page.a4-page { width:calc(100vw - 20px); }
+ .agreement-live-page .doc-header-fixed { left:7mm; right:7mm; }
+ .agreement-live-page .doc-footer-fixed { left:7mm; right:7mm; }
+ .agreement-live-page .agreement-print-content { left:7mm; right:7mm; font-size:10.5px; line-height:1.52; }
+ .agreement-parties,.agreement-signatures { grid-template-columns:1fr 1fr; gap:6px; }
+ .agreement-party { font-size:9.5px; padding:5px; }
+ .agreement-clause { padding-inline:23px 2px; }
+}
+@media print {
+ @page { size:A4 portrait; margin:0; }
+ body.agreement-mode { background:#fff !important; padding:0 !important; }
+ body.agreement-mode .admin-control-bar,
+ body.agreement-mode .agreement-toolbar,
+ body.agreement-mode .agreement-list-panel { display:none !important; }
+ body.agreement-mode #agreement-workspace,
+ body.agreement-mode .agreement-layout,
+ body.agreement-mode .agreement-editor,
+ body.agreement-mode .agreement-print-sheet { display:block !important; width:auto !important; max-width:none !important; margin:0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; border:0 !important; }
+ body.agreement-mode .agreement-live-page.a4-page { display:block !important; width:210mm !important; height:297mm !important; margin:0 !important; box-shadow:none !important; border:0 !important; }
+ body.agreement-mode .agreement-clause-remove { display:none !important; }
+}
+
+
+/* Keep the quotation document completely out of the agreements workspace. */
+body.agreement-mode #document-to-pdf,
+body.agreement-mode .document-wrapper {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+body.agreement-mode #agreement-workspace {
+    display: block !important;
+}
+
+
+/* Service contract template — editable bold fields, consistent across both A4 pages. */
+.agreement-print-content .agreement-editable {
+    display: inline;
+    min-width: 34px;
+    padding: 0 2px;
+    color: #111827;
+    font-weight: 800;
+    border-bottom: 1px dotted #9ca3af;
+    outline: none;
+    cursor: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.agreement-print-content .agreement-editable:focus {
+    background: rgba(250, 204, 21, .12);
+    border-bottom: 1px solid #a87912;
+}
+.agreement-print-content .service-party-line { margin: 9px 0 12px; }
+.agreement-print-content .agreement-bank-box {
+    margin: 10px 0;
+    padding: 8px 10px;
+    border: 1px solid #9eacba;
+    border-radius: 4px;
+    background: rgba(255,255,255,.28);
+}
+.agreement-print-content .agreement-bank-box p { margin: 3px 0; }
+.agreement-print-content .agreement-bank-separator { display: inline-block; padding: 0 10px; color: #64748b; }
+.agreement-print-content .agreement-service-list {
+    margin: 3px 0 8px;
+    padding-inline-start: 23px;
+    list-style: disc;
+}
+.agreement-print-content .agreement-service-list li {
+    margin: 3px 0;
+    padding-inline-start: 2px;
+    text-align: justify;
+    line-height: 1.58;
+}
+.agreement-print-content .agreement-service-closing {
+    margin-top: 12px !important;
+    font-weight: 800;
+    text-align: center !important;
+}
+.agreement-print-content .service-agreement-signatures {
+    margin-top: 12px;
+    gap: 14px;
+}
+.agreement-print-content .service-agreement-signatures section {
+    min-height: 105px;
+    padding: 8px 10px;
+}
+.agreement-print-content .service-agreement-signatures h3 { margin: 0 0 8px; }
+.agreement-print-content .service-agreement-signatures p { margin: 5px 0; }
+.agreement-print-content .agreement-sign-line { margin-top: 13px !important; }
+@media print {
+    .agreement-print-content .agreement-editable {
+        border-bottom-color: transparent !important;
+        background: transparent !important;
+    }
+}
+
+
+/* Service contract template — editable bold fields, consistent across both A4 pages. */
+.agreement-print-content .agreement-editable {
+    display: inline;
+    min-width: 34px;
+    padding: 0 2px;
+    color: #111827;
+    font-weight: 800;
+    border-bottom: 1px dotted #9ca3af;
+    outline: none;
+    cursor: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.agreement-print-content .agreement-editable:focus {
+    background: rgba(250, 204, 21, .12);
+    border-bottom: 1px solid #a87912;
+}
+.agreement-print-content .service-party-line { margin: 9px 0 12px; }
+.agreement-print-content .agreement-bank-box {
+    margin: 10px 0;
+    padding: 8px 10px;
+    border: 1px solid #9eacba;
+    border-radius: 4px;
+    background: rgba(255,255,255,.28);
+}
+.agreement-print-content .agreement-bank-box p { margin: 3px 0; }
+.agreement-print-content .agreement-bank-separator { display: inline-block; padding: 0 10px; color: #64748b; }
+.agreement-print-content .agreement-service-list {
+    margin: 3px 0 8px;
+    padding-inline-start: 23px;
+    list-style: disc;
+}
+.agreement-print-content .agreement-service-list li {
+    margin: 3px 0;
+    padding-inline-start: 2px;
+    text-align: justify;
+    line-height: 1.58;
+}
+.agreement-print-content .agreement-service-closing {
+    margin-top: 12px !important;
+    font-weight: 800;
+    text-align: center !important;
+}
+.agreement-print-content .service-agreement-signatures {
+    margin-top: 12px;
+    gap: 14px;
+}
+.agreement-print-content .service-agreement-signatures section {
+    min-height: 105px;
+    padding: 8px 10px;
+}
+.agreement-print-content .service-agreement-signatures h3 { margin: 0 0 8px; }
+.agreement-print-content .service-agreement-signatures p { margin: 5px 0; }
+.agreement-print-content .agreement-sign-line { margin-top: 13px !important; }
+@media print {
+    .agreement-print-content .agreement-editable {
+        border-bottom-color: transparent !important;
+        background: transparent !important;
+    }
+}
+
+
+/* Keep contract clauses together while allowing the document to flow between A4 sheets. */
+.agreement-print-content .agreement-flow-block {
+    display: flow-root;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.agreement-print-content .agreement-editable:focus {
+    outline: 1px solid rgba(178,138,32,.55);
+    outline-offset: 2px;
+}
+
+
+/* Single A4 service agreement — readable dynamic font sizing and clear title spacing. */
+.agreement-live-page.a4-page { break-after:auto !important; page-break-after:auto !important; }
+.agreement-live-page .agreement-print-content {
+  top:42mm !important;
+  bottom:17mm !important;
+  font-size:12px;
+  line-height:1.42 !important;
+}
+.agreement-print-content .doc-title-bar { margin-top:0 !important; margin-bottom:7px !important; }
+.agreement-print-content .doc-title { font-size:18px !important; }
+.agreement-print-content .service-party-line { margin:5px 0 7px !important; }
+.agreement-print-content h3 { margin:5px 0 3px !important; padding-bottom:2px !important; font-size:11.5px !important; }
+.agreement-print-content p { margin:3px 0 !important; }
+.agreement-print-content .agreement-bank-box { margin:5px 0 !important; padding:5px 8px !important; }
+.agreement-print-content .agreement-service-list { margin:2px 0 4px !important; padding-inline-start:19px !important; }
+.agreement-print-content .agreement-service-list li { margin:2px 0 !important; line-height:1.38 !important; }
+.agreement-print-content .agreement-service-closing { margin-top:6px !important; }
+.agreement-print-content .service-agreement-signatures { margin-top:7px !important; gap:10px !important; }
+.agreement-print-content .service-agreement-signatures section { min-height:74px !important; padding:6px 8px !important; }
+.agreement-print-content .service-agreement-signatures h3 { margin:0 0 4px !important; }
+.agreement-print-content .service-agreement-signatures p { margin:3px 0 !important; }
+.agreement-print-content .agreement-sign-line { margin-top:7px !important; }
+@media print {
+  .agreement-live-page.a4-page { break-after:auto !important; page-break-after:auto !important; }
+  .agreement-live-page .agreement-print-content { top:42mm !important; bottom:17mm !important; }
+}
+
+
+/* Agreement design editor and named template library */
+.btn-design { background:#334155; color:#fff; }
+.agreement-design-panel { max-width:1200px; margin:0 auto 16px; padding:18px; background:#fff; border:1px solid #dbe3ed; border-radius:13px; box-shadow:0 5px 20px rgba(15,23,42,.07); }
+.agreement-design-panel[hidden] { display:none !important; }
+.agreement-design-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.agreement-design-head h3 { margin:0 0 5px; color:#1e293b; }
+.agreement-design-head p,.agreement-design-status { margin:0; color:#64748b; font-size:13px; }
+.agreement-design-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.agreement-design-panel label { display:flex; flex-direction:column; gap:5px; color:#334155; font-size:13px; font-weight:700; }
+.agreement-design-panel input,.agreement-design-panel select { width:100%; min-width:0; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#fff; color:#0f172a; font:inherit; }
+.agreement-design-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.agreement-design-library { margin-top:16px; padding-top:14px; border-top:1px solid #e2e8f0; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.agreement-design-library .agreement-design-actions,.agreement-design-library .agreement-design-status { grid-column:1/-1; }
+.agreement-design-status.is-error { color:#b91c1c; }
+.agreement-live-page .company-logo img { cursor:pointer; }
+.agreement-live-page .company-title,.agreement-live-page .company-sub,.agreement-live-page .footer-content span:not(.footer-sep) { cursor:pointer; }
+.agreement-live-page .company-logo img:hover { outline:2px dashed rgba(178,138,32,.75); outline-offset:3px; }
+.agreement-live-page .company-title:hover,.agreement-live-page .company-sub:hover,.agreement-live-page .footer-content span:not(.footer-sep):hover { background:rgba(250,204,21,.13); outline:1px dashed rgba(178,138,32,.55); }
+@media(max-width:760px) {
+ .agreement-design-grid { grid-template-columns:1fr 1fr; }
+ .agreement-design-library { grid-template-columns:1fr; }
+ .agreement-design-library .agreement-design-actions,.agreement-design-library .agreement-design-status { grid-column:1; }
+}
+@media(max-width:520px) {
+ .agreement-design-grid { grid-template-columns:1fr; }
+ .agreement-design-head { flex-direction:column; }
+}
+@media print {
+ .agreement-design-panel { display:none !important; }
+}
