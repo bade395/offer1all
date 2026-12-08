@@ -1575,3 +1575,13 @@ body.agreement-mode #agreement-workspace {
  .statement-with-image .item-product-image { width:72px; max-width:72px; height:58px; }
 }
 #pdf-export-stage .statement-with-image .item-image-upload,#pdf-export-stage .statement-with-image .item-image-remove { display:none !important; }
+
+
+/* Slightly larger product thumbnails for clearer visibility on screen and PDF */
+.statement-with-image .item-image-wrap { flex:0 0 96px; width:96px; min-height:76px; }
+.statement-with-image .item-product-image { width:96px; max-width:96px; height:76px; object-fit:contain; }
+@media print {
+  .statement-with-image .item-image-wrap { flex-basis:96px; width:96px; min-height:0; }
+  .statement-with-image .item-product-image { width:96px; max-width:96px; height:76px; }
+}
+#pdf-export-stage .statement-with-image .item-product-image { width:96px !important; max-width:96px !important; height:76px !important; }
