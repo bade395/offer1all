@@ -129,8 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <td class="item-image-cell">${imageCellHtml}<label class="item-image-upload no-print">＋ إضافة صورة<input class="item-image-input" data-image-index="${index}" type="file" accept="image/*" hidden></label></td>
             <td>
                 <input type="text" inputmode="decimal" class="editable-field table-input" value="${item.quantity}" data-index="${index}" data-key="quantity" placeholder="0">
-            
-            
+            </td>
             <td>
                 <input type="text" inputmode="decimal" class="editable-field table-input price-input" value="${item.rentalPrice}" data-index="${index}" data-key="rentalPrice" placeholder="0.00">
             </td>
