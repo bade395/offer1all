@@ -99,9 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = document.querySelector('tr[data-row="' + index + '"]');
 
             if (row) {
-                row.cells[3].textContent = formatMoney(lineTotal, 2);
-                row.cells[4].textContent = formatMoney(lineVat, 2);
-                row.cells[5].textContent = formatMoney(lineGrand, 2);
+                row.cells[4].textContent = formatMoney(lineTotal, 2);
+                row.cells[5].textContent = formatMoney(lineVat, 2);
+                row.cells[6].textContent = formatMoney(lineGrand, 2);
             }
         });
 
