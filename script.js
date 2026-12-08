@@ -904,6 +904,16 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let i = 0; i < pages.length; i++) {
                 const sourcePage = pages[i];
                 const clone = sourcePage.cloneNode(true);
+                // Add the quotation paper as a real image layer. html2canvas can omit
+                // remote CSS background images in the off-screen export stage.
+                const pageBackground = document.createElement('img');
+                pageBackground.className = 'pdf-page-background';
+                pageBackground.alt = '';
+                pageBackground.crossOrigin = 'anonymous';
+                pageBackground.src = 'https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg';
+                pageBackground.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;z-index:0;pointer-events:none;';
+                clone.style.setProperty('background-image', 'none', 'important');
+                clone.insertBefore(pageBackground, clone.firstChild);
                 syncFormValues(sourcePage, clone);
                 // Render the date as isolated LTR text so Arabic bidi rules cannot move "م" before the date.
                 const dateInput = clone.querySelector('#quote-date');
