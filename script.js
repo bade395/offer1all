@@ -121,12 +121,14 @@ document.addEventListener('DOMContentLoaded', () => {
             <textarea rows="1" class="editable-field table-input statement-input" data-index="${index}" data-key="carType" placeholder="اكتب البيان"></textarea>
         `;
 
-        const imageCellHtml = item.imageData
+        const imageHtml = item.imageData
             ? `<div class="item-image-wrap"><img class="item-product-image" src="${item.imageData}" alt="صورة المنتج"><button type="button" class="item-image-remove no-print" data-remove-image="${index}">×</button></div>`
-            : `<div class="item-image-empty">بدون صورة</div>`;
+            : '';
+        const uploadHtml = `<label class="item-image-upload no-print" title="إضافة صورة">＋<input class="item-image-input" data-image-index="${index}" type="file" accept="image/*" hidden></label>`;
         return `
-            <td class="statement-cell">${carFieldHtml}</td>
-            <td class="item-image-cell">${imageCellHtml}<label class="item-image-upload no-print">＋ إضافة صورة<input class="item-image-input" data-image-index="${index}" type="file" accept="image/*" hidden></label></td>
+            <td class="statement-cell">
+                <div class="statement-with-image">${imageHtml}<div class="statement-text">${carFieldHtml}</div>${uploadHtml}</div>
+            </td>
             <td>
                 <input type="text" inputmode="decimal" class="editable-field table-input" value="${item.quantity}" data-index="${index}" data-key="quantity" placeholder="0">
             </td>
