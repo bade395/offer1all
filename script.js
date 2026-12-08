@@ -121,11 +121,14 @@ document.addEventListener('DOMContentLoaded', () => {
             <textarea rows="1" class="editable-field table-input statement-input" data-index="${index}" data-key="carType" placeholder="اكتب البيان"></textarea>
         `;
 
+        const imageCellHtml = item.imageData
+            ? `<div class="item-image-wrap"><img class="item-product-image" src="${item.imageData}" alt="صورة المنتج"><button type="button" class="item-image-remove no-print" data-remove-image="${index}">×</button></div>`
+            : `<div class="item-image-empty">بدون صورة</div>`;
         return `
-            <td>${carFieldHtml}</td>
+            <td class="statement-cell">${carFieldHtml}</td>
+            <td class="item-image-cell">${imageCellHtml}<label class="item-image-upload no-print">＋ إضافة صورة<input class="item-image-input" data-image-index="${index}" type="file" accept="image/*" hidden></label></td>
             <td>
                 <input type="text" inputmode="decimal" class="editable-field table-input" value="${item.quantity}" data-index="${index}" data-key="quantity" placeholder="0">
-            </td>
             
             
             <td>
@@ -139,6 +142,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${items.length > 1 ? `<button type="button" class="btn-del-row" data-index="${index}">×</button>` : ''}
             </td>
         `;
+    }
+
+    async function compressProductImage(file) {
+        const bitmap = await createImageBitmap(file);
+        const maxSide = 480;
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close?.();
+        return canvas.toDataURL('image/jpeg', 0.72);
     }
 
     function resizeStatementInput(field) {
@@ -263,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const addRowTarget = getPageParts(firstPage).tbody;
         const addRow = document.createElement('tr');
         addRow.className = 'add-item-table-row no-print';
-        addRow.innerHTML = '<td colspan="7"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
+        addRow.innerHTML = '<td colspan="8"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
         addRowTarget.appendChild(addRow);
 
         updateTotals();
@@ -290,6 +308,33 @@ document.addEventListener('DOMContentLoaded', () => {
                     resizeStatementInput(e.target);
                 }
                 updateTotals();
+            });
+        });
+
+        document.querySelectorAll('.item-image-input').forEach(input => {
+            input.addEventListener('change', async event => {
+                const file = event.target.files?.[0];
+                const idx = Number(event.target.dataset.imageIndex);
+                if (!file || !Number.isInteger(idx) || !items[idx]) return;
+                if (!file.type.startsWith('image/')) { alert('يرجى اختيار ملف صورة صالح.'); return; }
+                if (file.size > 10 * 1024 * 1024) { alert('حجم الصورة يجب ألا يتجاوز 10 ميجابايت.'); return; }
+                try {
+                    items[idx].imageData = await compressProductImage(file);
+                    markQuoteDirty();
+                    renderItems();
+                } catch (error) {
+                    console.error('Product image error:', error);
+                    alert('تعذر قراءة الصورة. جرّب صورة أخرى بصيغة JPG أو PNG.');
+                }
+            });
+        });
+        document.querySelectorAll('[data-remove-image]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.removeImage);
+                if (!Number.isInteger(idx) || !items[idx]) return;
+                delete items[idx].imageData;
+                markQuoteDirty();
+                renderItems();
             });
         });
 
