@@ -99,9 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = document.querySelector('tr[data-row="' + index + '"]');
 
             if (row) {
-                row.cells[4].textContent = formatMoney(lineTotal, 2);
-                row.cells[5].textContent = formatMoney(lineVat, 2);
-                row.cells[6].textContent = formatMoney(lineGrand, 2);
+                row.cells[3].textContent = formatMoney(lineTotal, 2);
+                row.cells[4].textContent = formatMoney(lineVat, 2);
+                row.cells[5].textContent = formatMoney(lineGrand, 2);
             }
         });
 
@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const addRowTarget = getPageParts(firstPage).tbody;
         const addRow = document.createElement('tr');
         addRow.className = 'add-item-table-row no-print';
-        addRow.innerHTML = '<td colspan="8"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
+        addRow.innerHTML = '<td colspan="7"><button type="button" class="btn-add-inline" data-add-row>＋ إضافة بند</button></td>';
         addRowTarget.appendChild(addRow);
 
         updateTotals();
