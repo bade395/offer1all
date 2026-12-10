@@ -9,12 +9,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Rubik:ital,wght@0,300..900;1,300..900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <link rel="preload" as="image" href="/api/quotation-background" fetchpriority="high">
 
     <!-- مكتبات التصدير إلى PDF: يتم الرسم على Canvas بمقاس A4 ثابت ثم وضع كل صفحة داخل jsPDF.
          هذا الأسلوب يمنع اختلافات viewport الجوال من تغيير المقاس أو الاتجاه. -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -74,7 +73,6 @@
         
         <!-- PAGE 1 -->
         <div class="a4-page page-1">
-            <img class="quotation-paper-background" src="/api/quotation-background" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
             <header class="doc-header-fixed">
                 <div class="company-brand">
                     <h1 class="company-title">النسر الثاقب</h1>
@@ -219,7 +217,6 @@
 
         <!-- PAGE 2 -->
         <div class="a4-page page-2" id="page-overflow-items" style="display: none;">
-            <img class="quotation-paper-background" src="/api/quotation-background" alt="" aria-hidden="true" decoding="async">
             <header class="doc-header-fixed">
                 <div class="company-brand">
                     <h1 class="company-title">النسر الثاقب</h1>
@@ -378,6 +375,7 @@
       </div>
     </section>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- Manager login modal -->
     <div id="manager-login-modal" class="quote-modal no-print" aria-hidden="true">
@@ -438,8 +436,8 @@
         </section>
     </div>
 
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="script.js"></script>
-    <script defer src="document-analyzer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+    <script src="document-analyzer.js"></script>
 </body>
 </html>
