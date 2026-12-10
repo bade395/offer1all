@@ -1635,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const SIDE = Math.round(14 * PAGE_W / 210);
         const CONTENT_H = PAGE_H - TOP - BOTTOM;
         const scale = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
-        const pdfBackgroundUrl = String(activeAgreementDesign?.background_url || '').replace(/['\"]/g,'');
+        const pdfBackgroundUrl = String(activeAgreementDesign?.background_url || '').replace(/['\"]/g,'').replace('https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg', '/api/quotation-background');
         const pdfBackgroundCss = pdfBackgroundUrl ? "url('" + pdfBackgroundUrl + "')" : 'none';
 
         if (document.fonts) {
@@ -2004,7 +2004,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Agreement design library: named, cloud-persisted templates.
     const DEFAULT_AGREEMENT_DESIGN = {
-      background_url: 'https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg',
+      background_url: '/api/quotation-background',
       logo_url: 'https://i.postimg.cc/Pfm5Rvd0/logo.png',
       company_name: 'النسر الثاقب',
       cr_number: '7054465872',
@@ -2042,7 +2042,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const design={...DEFAULT_AGREEMENT_DESIGN,...activeAgreementDesign};
       agreementSheet.querySelectorAll('.agreement-live-page').forEach(page=>{
         if(design.background_url) {
-          page.style.setProperty('background-image','url("' + String(design.background_url).replace(/["\\]/g,'') + '")','important');
+          page.style.setProperty('background-image','url("' + String(design.background_url).replace('https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg', '/api/quotation-background').replace(/["\\]/g,'') + '")','important');
           page.style.setProperty('background-size','100% 100%','important');
           page.style.setProperty('background-position','center center','important');
           page.style.setProperty('background-repeat','no-repeat','important');
