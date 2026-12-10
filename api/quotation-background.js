@@ -1,6 +1,6 @@
 // Proxy the original Postimages background through the app's own domain.
 // Keep a warm in-memory copy so temporary upstream failures do not blank documents.
-const SOURCE_URL = 'https://i.postimg.cc/Bbs40NJc/alkhlfyt.jpg';
+const SOURCE_URL = 'https://offer1all.bade3.com/images/quotation-background.jpg';
 const CACHE_KEY = '__offer1allQuotationBackgroundCache';
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
