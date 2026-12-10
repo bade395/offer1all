@@ -1855,7 +1855,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const header = `
         <header class="doc-header-fixed">
           <div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div>
-          <div class="company-logo"><img src="https://i.postimg.cc/Pfm5Rvd0/logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div>
+          <div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div>
         </header>`;
       const footer = `<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0501767213 - 0510484749</span></div></footer>`;
       return `<section class="agreement-live-page a4-page ${continuation ? 'agreement-page-2' : 'agreement-page-1'}">${header}<div class="agreement-print-content" contenteditable="false" spellcheck="false">${content}</div>${footer}</section>`;
@@ -2020,7 +2020,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Agreement design library: named, cloud-persisted templates.
     const DEFAULT_AGREEMENT_DESIGN = {
       background_url: '/api/quotation-background',
-      logo_url: 'https://i.postimg.cc/Pfm5Rvd0/logo.png',
+      logo_url: '/public/images/company-logo.png',
       company_name: 'النسر الثاقب',
       cr_number: '7054465872',
       vat_number: '314823033100003',
