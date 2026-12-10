@@ -404,7 +404,22 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const quoteId = await ensureSavedBeforeOutput('desktop');
             if (!quoteId) return;
-            // النسخة المخزنة هي نفس قالب PDF A4 الذي تستخدمه المنظومة.\n            window.print();
+            // النسخة المخزنة هي نفس قالب PDF A4 الذي تستخدمه المنظومة.\n            // Wait for the same-origin company logo before opening the print dialog.
+            const companyLogo = document.querySelector('.official-logo-img');
+            if (companyLogo) {
+                if (!companyLogo.complete || companyLogo.naturalWidth === 0) {
+                    await new Promise(resolve => {
+                        const finish = () => resolve();
+                        companyLogo.addEventListener('load', finish, { once: true });
+                        companyLogo.addEventListener('error', finish, { once: true });
+                        setTimeout(finish, 10000);
+                    });
+                }
+                if (companyLogo.complete && companyLogo.naturalWidth > 0 && companyLogo.decode) {
+                    await companyLogo.decode().catch(() => {});
+                }
+            }
+            window.print();
         } catch (error) {
             console.error('Print save error:', error);
             alert(`تعذر حفظ نسخة PDF قبل الطباعة.\n${error.message || error}`);
