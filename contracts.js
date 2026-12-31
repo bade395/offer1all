@@ -44,25 +44,36 @@ document.addEventListener('DOMContentLoaded', () => {
     return '<div class="contract-parties"><div class="contract-party"><b>الطرف الأول: المقاول (المورد والمنفذ)</b><p>'+esc(val('ct-supplier'))+'</p><p>السجل التجاري: '+esc(val('ct-supplier-cr'))+'</p><p>الرقم الضريبي: '+esc(val('ct-supplier-vat'))+'</p><p>الجوال: '+esc(val('ct-supplier-phone'))+'</p></div><div class="contract-party"><b>الطرف الثاني: العميل</b><p>'+esc(val('ct-client'))+'</p><p>يمثله السيد: '+esc(val('ct-client-rep')||'........................')+'</p><p>رقم الهوية: '+esc(val('ct-client-id')||'........................')+'</p><p>رقم الجوال: '+esc(val('ct-client-phone')||'........................')+'</p></div></div>';
   }
   function renderSheet(){
-    if(!sheet) return;
-    const net=items.reduce((s,x)=>s+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0), vat=net*.15,total=net+vat;
+    if(!sheet)return;
+    const net=items.reduce((s,x)=>s+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0),vat=net*.15,total=net+vat;
     const pcts=[1,2,3].map(i=>Number(val('ct-pay-'+i+'-pct'))||0);
-    const table=items.map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.quantity)+'</td><td>'+money(x.unit_price)+' ر.س</td><td>'+money((Number(x.quantity)||0)*(Number(x.unit_price)||0))+' ر.س</td></tr>').join('');
-    const clause=(n,t,b)=>'<h3>المادة '+n+': '+t+'</h3><p>'+b+'</p>';
-    sheet.innerHTML='<header class="contract-doc-header"><div><h1>شركة النسر الثاقب</h1><p>السجل التجاري: 7054465872</p><p>الرقم الضريبي: 314823033100003</p></div><img class="contract-logo" src="/public/images/company-logo.png" alt="شعار النسر الثاقب"></header>'+
-    '<h2>'+esc(val('ct-title'))+'</h2><p class="contract-subtitle">عقد توريد وتركيب أعمال الدكت والجريلات</p><div class="contract-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+fmtDate(val('ct-date'))+'</span></div>'+
-    '<p>إنه في يوم ................ الموافق '+fmtDate(val('ct-date'))+'م، تم الاتفاق والتراضي بين كل من:</p>'+parties()+
-    clause('الأولى','موضوع العقد','اتفق الطرفان على قيام الطرف الأول بتوريد وتنفيذ أعمال الدكت المجلفن من سابك بسماكة 0.6 مم، حسب المقاسات والكميات الموضحة أدناه، بالإضافة إلى توريد الجريلات، وذلك وفقاً للمواصفات والأسعار المتفق عليها.')+
-    '<h3>المادة الثانية: تفاصيل الأعمال والأسعار</h3><table><thead><tr><th>وصف الأعمال</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+table+'</tbody></table><table class="contract-money"><tr><td>إجمالي قيمة الأعمال قبل الضريبة</td><td>'+money(net)+' ر.س</td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>'+money(vat)+' ر.س</td></tr><tr class="contract-total-row"><td>إجمالي قيمة العقد شامل الضريبة</td><td>'+money(total)+' ر.س</td></tr></table><p><b>'+numberToWords(total)+'</b></p>'+
-    '<h3>المادة الثالثة: طريقة الدفع</h3><p>يلتزم الطرف الثاني بسداد قيمة العقد للطرف الأول على ثلاث دفعات، وجميع الدفعات شاملة ضريبة القيمة المضافة:</p><ol><li>الدفعة الأولى: '+pcts[0]+'% من قيمة العقد، وتدفع مقدماً عند توقيع العقد، بقيمة '+money(total*pcts[0]/100)+' ريال.</li><li>الدفعة الثانية: '+pcts[1]+'% من قيمة العقد، وتدفع أثناء تنفيذ الأعمال، بقيمة '+money(total*pcts[1]/100)+' ريال.</li><li>الدفعة الثالثة: '+pcts[2]+'% من قيمة العقد، وتدفع عند الانتهاء من المشروع والاستلام، بقيمة '+money(total*pcts[2]/100)+' ريال.</li></ol>'+
-    clause('الرابعة','التزامات الطرف الأول','توريد المواد المتفق عليها وتنفيذ الأعمال حسب المقاسات والكميات المحددة، والالتزام بالمواصفات المتفق عليها، وتنفيذ الأعمال بجودة مهنية مناسبة، والمحافظة على موقع العمل أثناء التنفيذ، وتسليم الأعمال للطرف الثاني بعد الانتهاء منها.')+
-    clause('الخامسة','التزامات الطرف الثاني','الالتزام بسداد الدفعات في مواعيدها المحددة، وتسهيل دخول فريق العمل إلى موقع المشروع، وتوفير التصاريح اللازمة للعمل بالموقع إن وجدت، واعتماد أي أعمال إضافية أو تغييرات كتابياً قبل تنفيذها.')+
-    clause('السادسة','مدة التنفيذ','تبدأ مدة تنفيذ الأعمال من تاريخ استلام الدفعة المقدمة وتمكين الطرف الأول من دخول الموقع، وتكون مدة التنفيذ المتفق عليها: '+esc(val('ct-duration')||'30')+' يوم عمل.')+
-    clause('السابعة','الأعمال الإضافية','أي أعمال إضافية أو تغييرات في الكميات أو المقاسات أو المواصفات غير مدرجة في هذا العقد يتم الاتفاق عليها كتابياً بين الطرفين، وتحدد تكلفتها ومدة تنفيذها بشكل مستقل.')+
-    clause('الثامنة','الاستلام','يلتزم الطرف الأول بإبلاغ الطرف الثاني عند الانتهاء من الأعمال، ويقوم الطرف الثاني بمعاينة الأعمال واستلامها، وتوثيق أي ملاحظات إن وجدت، والاتفاق على معالجتها قبل الاستلام النهائي.')+
-    clause('التاسعة','الضمان',esc(val('ct-warranty')))+
-    clause('العاشرة','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+fmtDate(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
-    '<div class="contract-signatures"><section><h3>الطرف الأول – شركة النسر الثاقب</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p><div class="contract-footer">الرياض – جدة | info@nisr.sa | 0536928208 - 0510484749</div>';
+    const title=esc(val('ct-title')||'عقد توريد وتركيب أعمال الدكت والجريلات');
+    const itemRows=items.map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.quantity)+'</td><td>'+money(x.unit_price)+' ر.س</td><td>'+money((Number(x.quantity)||0)*(Number(x.unit_price)||0))+' ر.س</td></tr>').join('');
+    const heading=t=>'<h3>'+t+'</h3>';
+    const clause=(n,t,b)=>'<p class="agreement-clause"><b><span class="agreement-clause-number">'+n+'.</span>'+t+': </b>'+b+'</p>';
+    const content='<div class="doc-title-bar"><h2 class="doc-title">'+title+'</h2></div>'+
+      '<div class="agreement-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+esc(val('ct-date'))+'</span></div>'+
+      '<p>إنه في يوم ................ الموافق '+esc(val('ct-date'))+'م، تم الاتفاق والتراضي بين كل من:</p>'+
+      '<div class="agreement-parties"><div class="agreement-party"><b>الطرف الأول: المقاول (المورد والمنفذ)</b><p>'+esc(val('ct-supplier'))+'</p><p>السجل التجاري: '+esc(val('ct-supplier-cr'))+'</p><p>الرقم الضريبي: '+esc(val('ct-supplier-vat'))+'</p><p>رقم الجوال: '+esc(val('ct-supplier-phone'))+'</p></div><div class="agreement-party"><b>الطرف الثاني: العميل</b><p>'+esc(val('ct-client'))+'</p><p>يمثله السيد: '+esc(val('ct-client-rep')||'........................')+'</p><p>رقم الهوية: '+esc(val('ct-client-id')||'........................')+'</p><p>رقم الجوال: '+esc(val('ct-client-phone')||'........................')+'</p></div></div>'+
+      clause('1','موضوع العقد','اتفق الطرفان على قيام الطرف الأول بتوريد وتنفيذ أعمال الدكت المجلفن من سابك بسماكة 0.6 مم، حسب المقاسات والكميات الموضحة أدناه، بالإضافة إلى توريد الجريلات، وذلك وفقاً للمواصفات والأسعار المتفق عليها.')+
+      heading('المادة الثانية: تفاصيل الأعمال والأسعار')+'<table><thead><tr><th>وصف الأعمال</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+itemRows+'</tbody></table>'+
+      '<table class="contract-money"><tr><td>إجمالي قيمة الأعمال قبل الضريبة</td><td>'+money(net)+' ر.س</td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>'+money(vat)+' ر.س</td></tr><tr><td><b>إجمالي قيمة العقد شامل الضريبة</b></td><td><b>'+money(total)+' ر.س</b></td></tr></table><p><b>'+numberToWords(total)+'</b></p>'+
+      heading('المادة الثالثة: طريقة الدفع')+'<p>يلتزم الطرف الثاني بسداد قيمة العقد للطرف الأول على ثلاث دفعات، وجميع الدفعات شاملة ضريبة القيمة المضافة:</p><ol><li>الدفعة الأولى: '+pcts[0]+'% من قيمة العقد، وتدفع مقدماً عند توقيع العقد، بقيمة '+money(total*pcts[0]/100)+' ريال.</li><li>الدفعة الثانية: '+pcts[1]+'% من قيمة العقد، وتدفع أثناء تنفيذ الأعمال، بقيمة '+money(total*pcts[1]/100)+' ريال.</li><li>الدفعة الثالثة: '+pcts[2]+'% من قيمة العقد، وتدفع عند الانتهاء من المشروع والاستلام، بقيمة '+money(total*pcts[2]/100)+' ريال.</li></ol>'+
+      clause('4','التزامات الطرف الأول','توريد المواد المتفق عليها وتنفيذ الأعمال حسب المقاسات والكميات المحددة، والالتزام بالمواصفات المتفق عليها، وتنفيذ الأعمال بجودة مهنية مناسبة، والمحافظة على موقع العمل أثناء التنفيذ، وتسليم الأعمال للطرف الثاني بعد الانتهاء منها.')+
+      clause('5','التزامات الطرف الثاني','الالتزام بسداد الدفعات في مواعيدها المحددة، وتسهيل دخول فريق العمل إلى موقع المشروع، وتوفير التصاريح اللازمة للعمل بالموقع إن وجدت، واعتماد أي أعمال إضافية أو تغييرات كتابياً قبل تنفيذها.')+
+      clause('6','مدة التنفيذ','تبدأ مدة تنفيذ الأعمال من تاريخ استلام الدفعة المقدمة وتمكين الطرف الأول من دخول الموقع، وتكون مدة التنفيذ المتفق عليها: '+esc(val('ct-duration')||'30')+' يوم عمل.')+
+      clause('7','الأعمال الإضافية','أي أعمال إضافية أو تغييرات في الكميات أو المقاسات أو المواصفات غير مدرجة في هذا العقد يتم الاتفاق عليها كتابياً بين الطرفين، وتحدد تكلفتها ومدة تنفيذها بشكل مستقل.')+
+      clause('8','الاستلام','يلتزم الطرف الأول بإبلاغ الطرف الثاني عند الانتهاء من الأعمال، ويقوم الطرف الثاني بمعاينة الأعمال واستلامها، وتوثيق أي ملاحظات إن وجدت، والاتفاق على معالجتها قبل الاستلام النهائي.')+
+      clause('9','الضمان',esc(val('ct-warranty')))+
+      clause('10','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+esc(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
+      '<div class="agreement-signatures"><section><h3>الطرف الأول – شركة النسر الثاقب</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
+    const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
+    const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0536928208 - 0510484749</span></div></footer>';
+    const split=content.indexOf('<h3>المادة الثانية:');
+    const split2=content.indexOf('<h3>المادة الثالثة:');
+    const page1=content.slice(0,split2);
+    const page2='<div class="doc-title-bar"><h2 class="doc-title">'+title+' (تكملة)</h2></div>'+content.slice(split2);
+    sheet.innerHTML='<section class="agreement-live-page a4-page agreement-page-1">'+header+'<div class="agreement-print-content">'+page1+'</div>'+footer+'</section><section class="agreement-live-page a4-page agreement-page-2">'+header+'<div class="agreement-print-content">'+page2+'</div>'+footer+'</section>';
   }
   function newContract(){
     if(!ctx.isManager()) return;
@@ -115,14 +126,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function showContracts(){
     if(!ctx.isManager())return;
-    document.body.classList.remove('agreement-mode');document.body.classList.add('contract-mode');
+    document.body.classList.remove('agreement-mode');document.body.classList.add('agreement-mode','contract-mode');
     $('agreement-workspace').hidden=true;workspace.hidden=false;$('document-to-pdf').hidden=true;
-    document.querySelector('.admin-control-bar').classList.remove('agreement-header-mode');
-    if($('btn-history'))$('btn-history').textContent='عروض الأسعار';
+    document.querySelector('.admin-control-bar').classList.add('agreement-header-mode');
+    if($('btn-history'))$('btn-history').textContent='عروض الأسعار';document.querySelector('.admin-control-bar').classList.remove('agreement-header-mode');
     newContract();loadContracts();window.scrollTo({top:0,behavior:'smooth'});
   }
   function showQuotes(){
-    document.body.classList.remove('contract-mode');workspace.hidden=true;$('document-to-pdf').hidden=false;
+    document.body.classList.remove('contract-mode','agreement-mode');workspace.hidden=true;$('document-to-pdf').hidden=false;
   }
   if(btnOpen)btnOpen.addEventListener('click',showContracts);
   $('btn-contract-home').addEventListener('click',showQuotes);
