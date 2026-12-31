@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clause('8','الاستلام','يلتزم الطرف الأول بإبلاغ الطرف الثاني عند الانتهاء من الأعمال، ويقوم الطرف الثاني بمعاينة الأعمال واستلامها، وتوثيق أي ملاحظات إن وجدت، والاتفاق على معالجتها قبل الاستلام النهائي.')+
       clause('9','الضمان',esc(val('ct-warranty')))+
       clause('10','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+esc(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
-      '<div class="agreement-signatures"><section><h3>الطرف الأول – '+esc(val('ct-supplier'))+'</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
+      '<div class="agreement-signatures"><section><h3>الطرف الأول – <span data-contract-field="ct-supplier">'+esc(val('ct-supplier'))+'</span></h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
     const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
     const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0536928208 - 0510484749</span></div></footer>';
     const split=content.indexOf('<h3>المادة الثانية:');
@@ -155,10 +155,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('contract-items').addEventListener('click',e=>{const b=e.target.closest('[data-remove-item]');if(b){items.splice(Number(b.dataset.removeItem),1);renderItems();}});
   form.addEventListener('input',updateTotals);
   sheet.addEventListener('input',e=>{
-    const field=e.target.closest('[data-contract-field]')?.dataset.contractField;
+    const active=e.target.closest('[data-contract-field]');
+    const field=active?.dataset.contractField;
     if(!field)return;
-    const input=$(field);
-    if(input){input.value=e.target.textContent.trim();renderSheet();}
+    const input=$(field), value=active.textContent.trim();
+    if(input)input.value=value;
+    sheet.querySelectorAll('[data-contract-field="'+field+'"]').forEach(node=>{
+      if(node!==active && node.textContent!==value) node.textContent=value;
+    });
   });
   document.getElementById('btn-open-agreements')?.addEventListener('click',()=>{workspace.hidden=true;document.body.classList.remove('contract-mode');});
   document.getElementById('btn-agreement-home')?.addEventListener('click',showQuotes);
