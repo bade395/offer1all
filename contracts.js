@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id);
   const form = $('contract-form'), list = $('contract-list'), status = $('contract-list-status'), sheet = $('contract-print-sheet');
   const btnOpen = $('btn-open-contracts');
-  const fieldIds = ['number','date','title','supplier','supplier-cr','supplier-vat','supplier-phone','client','client-rep','client-id','client-phone','pay-1-pct','pay-2-pct','pay-3-pct','duration','quote-ref','quote-date','city','warranty','extra'];
+  const fieldIds = ['number','date','title','supplier','supplier-cr','supplier-vat','supplier-phone','client','client-rep','client-id','client-phone','pay-1-pct','pay-2-pct','pay-3-pct','duration','quote-ref','quote-date','city','footer-phone-1','footer-phone-2','warranty','extra'];
   const seedItems = [
     ['دكت سابك 0.6 مقاس 20×20',140,80],['دكت سابك 0.6 مقاس 25×25',32,90],['دكت سابك 0.6 مقاس 30×30',72,100],
     ['دكت سابك 0.6 مقاس 40×30',36,110],['دكت سابك 0.6 مقاس 40×40',15,120],['دكت سابك 0.6 مقاس 15×15',48,75],['توريد جريلات مقاس 60×60',48,100]
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clause('10','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+esc(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
       '<div class="agreement-signatures"><section><h3>الطرف الأول – <span data-contract-field="ct-supplier">'+esc(val('ct-supplier'))+'</span></h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
     const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
-    const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0536928208 - 0510484749</span></div></footer>';
+    const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span><span contenteditable="true" data-contract-field="ct-footer-phone-1">'+esc(val('ct-footer-phone-1')||'0536928208')+'</span> - <span contenteditable="true" data-contract-field="ct-footer-phone-2">'+esc(val('ct-footer-phone-2')||'0510484749')+'</span></span></div></footer>';
     const split=content.indexOf('<h3>المادة الثانية:');
     const split2=content.indexOf('<h3>المادة الثالثة:');
     const page1=content.slice(0,split2);
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ct-date').value=dateNow(); $('ct-title').value='عقد توريد وتركيب أعمال الدكت والجريلات';
     $('ct-supplier').value='شركة النسر الثاقب';$('ct-supplier-cr').value='7054465872';$('ct-supplier-vat').value='314823033100003';$('ct-supplier-phone').value='0505853270';
     $('ct-client').value='شركة هالة عيسى محمد بن لدن للخدمات';$('ct-pay-1-pct').value=50;$('ct-pay-2-pct').value=40;$('ct-pay-3-pct').value=10;
-    $('ct-duration').value=30;$('ct-quote-ref').value='PE-20261229-1166';$('ct-quote-date').value='2026-12-29';$('ct-city').value='الرياض';
+    $('ct-duration').value=30;$('ct-quote-ref').value='PE-20261229-1166';$('ct-quote-date').value='2026-12-29';$('ct-city').value='الرياض';$('ct-footer-phone-1').value='0536928208';$('ct-footer-phone-2').value='0510484749';
     $('ct-warranty').value='يتم تحديد مدة الضمان على الأعمال والمواد بموجب اتفاق مكتوب بين الطرفين، ويبدأ احتسابها من تاريخ الاستلام النهائي، مع مراعاة شروط ضمان المصنع إن وجدت.';
     items=seedItems.map(x=>({description:x[0],quantity:x[1],unit_price:x[2]}));renderItems();status.textContent='عقد توريد جديد.';
   }
