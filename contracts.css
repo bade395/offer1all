@@ -21,3 +21,12 @@ body.contract-mode .contract-amount-words{font-weight:700}
  body.contract-mode #contracts-workspace,body.contract-mode .agreement-layout,body.contract-mode .agreement-editor,body.contract-mode .agreement-print-sheet{display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
  body.contract-mode .agreement-live-page.a4-page{display:block!important;width:210mm!important;height:297mm!important;margin:0!important;box-shadow:none!important;border:0!important}
 }
+
+
+/* Contract-specific party details: stacked, editable names, synced to every occurrence. */
+body.contract-mode .contract-parties-vertical{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 12px}
+body.contract-mode .contract-parties-vertical .agreement-party{padding:8px 11px;border:1px solid #aeb9c6;border-radius:5px;background:rgba(255,255,255,.72)}
+body.contract-mode .contract-party-name{display:inline-block;min-width:180px;padding:1px 4px;border-bottom:1px dashed #8b98a8;outline:none;cursor:text}
+body.contract-mode .contract-party-name:focus{background:#fff4cf;border-bottom:1px solid #947116}
+body.contract-mode .contract-opening{margin:10px 0 6px;line-height:1.8}
+@media(max-width:650px){body.contract-mode .contract-parties-vertical{grid-template-columns:1fr}body.contract-mode .contract-party-name{min-width:0}}
