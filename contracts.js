@@ -81,9 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const safeSplit=split>0?split:content.length;
     const page1=content.slice(0,safeSplit);
     const page2=content.slice(safeSplit);
-    const continuation='<div class="doc-title-bar"><h2 class="doc-title">'+title+' (تكملة)</h2></div>';
     const makePage=(n,body)=>'<section class="agreement-live-page a4-page agreement-page-'+n+'">'+header+'<div class="agreement-print-content">'+body+'</div>'+footer+'</section>';
-    sheet.innerHTML=makePage(1,page1)+makePage(2,continuation+page2);
+    sheet.innerHTML=makePage(1,page1)+makePage(2,page2);
   }
   function newContract(){
     if(!ctx.isManager()) return;
