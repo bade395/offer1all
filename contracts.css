@@ -30,3 +30,6 @@ body.contract-mode .contract-party-name{display:inline-block;min-width:180px;pad
 body.contract-mode .contract-party-name:focus{background:#fff4cf;border-bottom:1px solid #947116}
 body.contract-mode .contract-opening{margin:10px 0 6px;line-height:1.8}
 @media(max-width:650px){body.contract-mode .contract-parties-vertical{grid-template-columns:1fr}body.contract-mode .contract-party-name{min-width:0}}
+\n
+body.contract-mode .agreement-party [data-contract-field]{display:inline-block;min-width:48px;padding:0 3px;border-bottom:1px dashed #9aa6b2;outline:none;cursor:text}
+body.contract-mode .agreement-party [data-contract-field]:focus{background:#fff4cf;border-bottom:1px solid #947116}
