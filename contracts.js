@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ct-client-address').value='الرقم الوطني الموحد: 7015012748 | جدة، حي الحمراء، شارع إبراهيم أدهم، مبنى 7261، رقم إضافي 3299، وحدة 2، الرمز البريدي 23323 (JCHB7261)';
     $('ct-client-rep').value='عبد العزيز بن محمد بن حسين العمودي';$('ct-client-rep-title').value='مدير الفرع / وكيل مفوض';$('ct-client-id').value='1041416080';$('ct-client-phone').value='0126603332 / 0504805059';
     $('ct-pay-1-pct').value=50;$('ct-pay-2-pct').value=40;$('ct-pay-3-pct').value=10;
-    $('ct-duration').value=30;$('ct-quote-ref').value='20261231-8697';$('ct-quote-date').value='2026-12-31';$('ct-city').value='جدة / الرياض';$('ct-footer-phone-1').value='0536928208';$('ct-footer-phone-2').value='0510484749';
+    $('ct-duration').value=30;$('ct-quote-ref').value='20261231-8697';$('ct-quote-date').value='2026-12-31';$('ct-city').value='جدة';$('ct-footer-phone-1').value='0505853270';$('ct-footer-phone-2').value='0126603332';
     $('ct-warranty').value='…………';
     items=seedItems.map(x=>({...x}));renderItems();status.textContent='عقد توريد جديد بالبيانات المحدّثة.';
   }
