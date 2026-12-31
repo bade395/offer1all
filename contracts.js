@@ -15,8 +15,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const val = id => ($(id)?.value || '').trim();
   const money = n => Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const dateNow = () => new Date().toISOString().slice(0,10);
-  const fmtDate = v => v ? new Date(v+'T00:00:00').toLocaleDateString('ar-SA-u-ca-gregory') : '................';
+  const dateNow = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
+  const fmtDate = v => {
+    if(!v) return {day:'................',hijri:'................',gregorian:'................'};
+    const d=new Date(v+'T12:00:00');
+    return {
+      day:new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(d),
+      hijri:new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)+'هـ',
+      gregorian:new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}).format(d)+'م'
+    };
+  };
   const numberToWords = n => {
     if (Math.abs(n-40756)<0.01) return 'فقط أربعون ألفاً وسبعمائة وستة وخمسون ريالاً سعودياً لا غير.';
     return 'فقط '+money(n)+' ريال سعودي لا غير.';
@@ -52,9 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const heading=t=>'<h3>'+t+'</h3>';
     const clause=(n,t,b)=>'<p class="agreement-clause"><b><span class="agreement-clause-number">'+n+'.</span>'+t+': </b>'+b+'</p>';
     const content='<div class="doc-title-bar"><h2 class="doc-title">'+title+'</h2></div>'+
-      '<div class="agreement-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+esc(val('ct-date'))+'</span></div>'+
-      '<p>إنه في يوم ................ الموافق '+esc(val('ct-date'))+'م، تم الاتفاق والتراضي بين كل من:</p>'+
-      '<div class="agreement-parties"><div class="agreement-party"><b>الطرف الأول: المقاول (المورد والمنفذ)</b><p>'+esc(val('ct-supplier'))+'</p><p>السجل التجاري: '+esc(val('ct-supplier-cr'))+'</p><p>الرقم الضريبي: '+esc(val('ct-supplier-vat'))+'</p><p>رقم الجوال: '+esc(val('ct-supplier-phone'))+'</p></div><div class="agreement-party"><b>الطرف الثاني: العميل</b><p>'+esc(val('ct-client'))+'</p><p>يمثله السيد: '+esc(val('ct-client-rep')||'........................')+'</p><p>رقم الهوية: '+esc(val('ct-client-id')||'........................')+'</p><p>رقم الجوال: '+esc(val('ct-client-phone')||'........................')+'</p></div></div>'+
+      '<div class="agreement-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+esc(fmtDate(val('ct-date')).gregorian)+'</span></div>'+
+      '<p class="contract-opening">إنه في يوم <b>'+esc(fmtDate(val('ct-date')).day)+'</b> الموافق <b>'+esc(fmtDate(val('ct-date')).hijri)+'</b>، الموافق <b>'+esc(fmtDate(val('ct-date')).gregorian)+'</b>، تم الاتفاق والتراضي بين كل من:</p>'+
+      '<div class="agreement-parties contract-parties-vertical"><div class="agreement-party"><b>الطرف الأول: المقاول (المورد والمنفذ)</b><p><span contenteditable="true" spellcheck="false" class="contract-party-name" data-contract-field="ct-supplier">'+esc(val('ct-supplier'))+'</span></p><p>السجل التجاري: '+esc(val('ct-supplier-cr'))+'</p><p>الرقم الضريبي: '+esc(val('ct-supplier-vat'))+'</p><p>رقم الجوال: '+esc(val('ct-supplier-phone'))+'</p></div><div class="agreement-party"><b>الطرف الثاني: العميل</b><p><span contenteditable="true" spellcheck="false" class="contract-party-name" data-contract-field="ct-client">'+esc(val('ct-client'))+'</span></p><p>يمثله السيد: '+esc(val('ct-client-rep')||'........................')+'</p><p>رقم الهوية: '+esc(val('ct-client-id')||'........................')+'</p><p>رقم الجوال: '+esc(val('ct-client-phone')||'........................')+'</p></div></div>'+
       clause('1','موضوع العقد','اتفق الطرفان على قيام الطرف الأول بتوريد وتنفيذ أعمال الدكت المجلفن من سابك بسماكة 0.6 مم، حسب المقاسات والكميات الموضحة أدناه، بالإضافة إلى توريد الجريلات، وذلك وفقاً للمواصفات والأسعار المتفق عليها.')+
       heading('المادة الثانية: تفاصيل الأعمال والأسعار')+'<table><thead><tr><th>وصف الأعمال</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+itemRows+'</tbody></table>'+
       '<table class="contract-money"><tr><td>إجمالي قيمة الأعمال قبل الضريبة</td><td>'+money(net)+' ر.س</td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>'+money(vat)+' ر.س</td></tr><tr><td><b>إجمالي قيمة العقد شامل الضريبة</b></td><td><b>'+money(total)+' ر.س</b></td></tr></table><p><b>'+numberToWords(total)+'</b></p>'+
@@ -66,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       clause('8','الاستلام','يلتزم الطرف الأول بإبلاغ الطرف الثاني عند الانتهاء من الأعمال، ويقوم الطرف الثاني بمعاينة الأعمال واستلامها، وتوثيق أي ملاحظات إن وجدت، والاتفاق على معالجتها قبل الاستلام النهائي.')+
       clause('9','الضمان',esc(val('ct-warranty')))+
       clause('10','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+esc(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
-      '<div class="agreement-signatures"><section><h3>الطرف الأول – شركة النسر الثاقب</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
+      '<div class="agreement-signatures"><section><h3>الطرف الأول – '+esc(val('ct-supplier'))+'</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
     const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
     const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span>0536928208 - 0510484749</span></div></footer>';
     const split=content.indexOf('<h3>المادة الثانية:');
@@ -146,6 +154,12 @@ document.addEventListener('DOMContentLoaded', () => {
   $('contract-items').addEventListener('input',e=>{const i=Number(e.target.dataset.item),k=e.target.dataset.key;if(Number.isInteger(i)&&items[i]&&k){items[i][k]=k==='description'?e.target.value:Number(e.target.value)||0;updateTotals();}});
   $('contract-items').addEventListener('click',e=>{const b=e.target.closest('[data-remove-item]');if(b){items.splice(Number(b.dataset.removeItem),1);renderItems();}});
   form.addEventListener('input',updateTotals);
+  sheet.addEventListener('input',e=>{
+    const field=e.target.closest('[data-contract-field]')?.dataset.contractField;
+    if(!field)return;
+    const input=$(field);
+    if(input){input.value=e.target.textContent.trim();renderSheet();}
+  });
   document.getElementById('btn-open-agreements')?.addEventListener('click',()=>{workspace.hidden=true;document.body.classList.remove('contract-mode');});
   document.getElementById('btn-agreement-home')?.addEventListener('click',showQuotes);
   window.addEventListener('beforeprint',renderSheet);
