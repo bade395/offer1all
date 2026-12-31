@@ -1195,6 +1195,8 @@ document.addEventListener('DOMContentLoaded', () => {
         managerUser = user;
         if (btnHistory) btnHistory.hidden = !loggedIn;
         if (btnOpenAgreements) btnOpenAgreements.hidden = !loggedIn;
+        const btnOpenContracts = document.getElementById('btn-open-contracts');
+        if (btnOpenContracts) btnOpenContracts.hidden = !loggedIn;
         if (!loggedIn) showQuotes();
         if (btnSaveQuote) btnSaveQuote.hidden = !loggedIn || !currentEditingQuoteId;
         if (btnManagerLogin) {
@@ -2210,7 +2212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadAgreements() {
       if (!isManager || !supabaseClient) return;
       agreementStatus.textContent = 'جاري تحميل الاتفاقيات...';
-      const {data,error} = await supabaseClient.from('commitment_agreements').select('*').order('created_at',{ascending:false}).limit(200);
+      const {data,error} = await supabaseClient.from('commitment_agreements').select('*').not('data->>document_type','eq','supply_contract_v1').order('created_at',{ascending:false}).limit(200);
       if (error) { agreementStatus.textContent = 'تعذر تحميل الاتفاقيات: ' + error.message; return; }
       agreementRows = data || [];
       agreementStatus.textContent = agreementRows.length ? 'عدد الاتفاقيات: ' + agreementRows.length : 'لا توجد اتفاقيات محفوظة بعد.';
@@ -2420,6 +2422,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }, true);
 
 
+
+    window.__offer1allContractContext = { getClient: () => supabaseClient, isManager: () => isManager, getUser: () => managerUser };
 
     generateAutoMeta();
     renderItems();
