@@ -77,11 +77,14 @@ document.addEventListener('DOMContentLoaded', () => {
       '<div class="agreement-signatures"><section><h3>الطرف الأول – <span data-contract-field="ct-supplier">'+esc(val('ct-supplier'))+'</span></h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
     const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
     const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span><span contenteditable="true" data-contract-field="ct-footer-phone-1">'+esc(val('ct-footer-phone-1')||'0536928208')+'</span> - <span contenteditable="true" data-contract-field="ct-footer-phone-2">'+esc(val('ct-footer-phone-2')||'0510484749')+'</span></span></div></footer>';
-    const split=content.indexOf('<h3>المادة الثانية:');
-    const split2=content.indexOf('<h3>المادة الثالثة:');
+    const split2=content.indexOf('<h3>المادة الثانية:');
+    const split3=content.indexOf('<p class="agreement-clause"><b><span class="agreement-clause-number">4.');
     const page1=content.slice(0,split2);
-    const page2='<div class="doc-title-bar"><h2 class="doc-title">'+title+' (تكملة)</h2></div>'+content.slice(split2);
-    sheet.innerHTML='<section class="agreement-live-page a4-page agreement-page-1">'+header+'<div class="agreement-print-content">'+page1+'</div>'+footer+'</section><section class="agreement-live-page a4-page agreement-page-2">'+header+'<div class="agreement-print-content">'+page2+'</div>'+footer+'</section>';
+    const page2=content.slice(split2,split3);
+    const page3=content.slice(split3);
+    const continuation='<div class="doc-title-bar"><h2 class="doc-title">'+title+' (تكملة)</h2></div>';
+    const makePage=(n,body)=>'<section class="agreement-live-page a4-page agreement-page-'+n+'">'+header+'<div class="agreement-print-content">'+body+'</div>'+footer+'</section>';
+    sheet.innerHTML=makePage(1,page1)+makePage(2,continuation+page2)+makePage(3,continuation+page3);
   }
   function newContract(){
     if(!ctx.isManager()) return;
