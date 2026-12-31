@@ -47,3 +47,9 @@ body.contract-mode .agreement-print-sheet .contract-money tr:last-child{backgrou
 body.contract-mode .agreement-print-sheet .contract-money td:last-child{text-align:left;white-space:nowrap}
 body.contract-mode .doc-footer-fixed [data-contract-field]{display:inline-block;min-width:68px;padding:0 2px;border-bottom:1px dashed #aeb9c6;cursor:text;outline:none}
 body.contract-mode .doc-footer-fixed [data-contract-field]:focus{background:#fff4cf}
+
+/* Contract party identity and national-address details */
+body.contract-mode .agreement-print-sheet .contract-parties-vertical .agreement-party{line-height:1.65;overflow-wrap:anywhere}
+body.contract-mode .agreement-print-sheet .contract-parties-vertical .agreement-party p{margin:3px 0;font-size:11.5px}
+body.contract-mode .agreement-print-sheet .contract-parties-vertical [data-contract-field]{display:inline-block;min-width:34px;padding:0 2px;border-bottom:1px dashed #aeb9c6;outline:none}
+body.contract-mode .agreement-print-sheet .contract-parties-vertical [data-contract-field]:focus{background:#fff4cf}
