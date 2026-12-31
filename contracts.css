@@ -73,3 +73,33 @@ body.contract-mode .agreement-print-content .contract-parties-vertical .agreemen
  body.contract-mode .agreement-live-page.a4-page{height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;overflow:hidden!important}
  body.contract-mode .agreement-live-page .agreement-print-content{top:40mm!important;bottom:22mm!important;overflow:visible!important}
 }
+
+
+/* Two-page contract refinement: compact, balanced spacing without changing the document structure. */
+body.contract-mode .agreement-print-sheet{gap:10mm}
+body.contract-mode .agreement-live-page .agreement-print-content{font-size:10.35px;line-height:1.42}
+body.contract-mode .agreement-print-content .doc-title-bar{margin:0 0 5px;padding:5px 8px}
+body.contract-mode .agreement-print-content .doc-title{font-size:17px;line-height:1.35;margin:0}
+body.contract-mode .agreement-print-content .agreement-meta{margin:4px 0 5px;font-size:10px}
+body.contract-mode .agreement-print-content .contract-opening{margin:5px 0 4px;line-height:1.45}
+body.contract-mode .agreement-print-content .contract-parties-vertical{gap:5px;margin:5px 0 7px}
+body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party{padding:4px 8px;line-height:1.35}
+body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party>b{font-size:10.5px}
+body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party p{margin:1px 0;font-size:9.7px;line-height:1.32}
+body.contract-mode .agreement-print-content h3{font-size:12px;line-height:1.35;margin:6px 0 4px;padding:4px 7px}
+body.contract-mode .agreement-print-content .agreement-clause{margin:4px 0;line-height:1.4}
+body.contract-mode .agreement-print-content .contract-pricing-table{font-size:10px;line-height:1.3;margin:5px 0}
+body.contract-mode .agreement-print-content .contract-pricing-table thead th{padding:5px 5px}
+body.contract-mode .agreement-print-content .contract-pricing-table tbody td{padding:4px 5px}
+body.contract-mode .agreement-print-content .contract-money{font-size:10px;margin:5px 0 4px}
+body.contract-mode .agreement-print-content .contract-money td{padding:4px 7px}
+body.contract-mode .agreement-print-content p{margin-top:4px;margin-bottom:4px}
+body.contract-mode .agreement-print-content ol{margin:4px 0;padding-right:20px}
+body.contract-mode .agreement-print-content li{margin:2px 0;line-height:1.38}
+body.contract-mode .agreement-print-content .agreement-signatures{margin-top:7px;gap:10px}
+body.contract-mode .agreement-print-content .agreement-signatures section{padding:5px 7px}
+@media print{
+ body.contract-mode .agreement-print-sheet{gap:0!important}
+ body.contract-mode .agreement-live-page .agreement-print-content{font-size:10.35px!important;line-height:1.42!important}
+ body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party p{font-size:9.7px!important;line-height:1.32!important}
+}
