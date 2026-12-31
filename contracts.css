@@ -53,3 +53,23 @@ body.contract-mode .agreement-print-sheet .contract-parties-vertical .agreement-
 body.contract-mode .agreement-print-sheet .contract-parties-vertical .agreement-party p{margin:3px 0;font-size:11.5px}
 body.contract-mode .agreement-print-sheet .contract-parties-vertical [data-contract-field]{display:inline-block;min-width:34px;padding:0 2px;border-bottom:1px dashed #aeb9c6;outline:none}
 body.contract-mode .agreement-print-sheet .contract-parties-vertical [data-contract-field]:focus{background:#fff4cf}
+
+/* Three-page contract pagination: protect the letterhead, footer and content boundaries. */
+body.contract-mode .agreement-print-sheet{gap:12mm}
+body.contract-mode .agreement-live-page.a4-page{overflow:hidden;break-after:page;page-break-after:always}
+body.contract-mode .agreement-live-page .agreement-print-content{top:40mm;bottom:22mm;overflow:visible;font-size:11.5px;line-height:1.58}
+body.contract-mode .agreement-print-content .doc-title-bar,
+body.contract-mode .agreement-print-content h3,
+body.contract-mode .agreement-print-content .contract-pricing-table,
+body.contract-mode .agreement-print-content .contract-money,
+body.contract-mode .agreement-print-content .agreement-signatures{break-inside:avoid;page-break-inside:avoid}
+body.contract-mode .agreement-print-content .contract-pricing-table{font-size:11px;margin:8px 0}
+body.contract-mode .agreement-print-content .contract-pricing-table thead{display:table-header-group}
+body.contract-mode .agreement-print-content .contract-pricing-table tr{break-inside:avoid;page-break-inside:avoid}
+body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party{padding:6px 9px}
+body.contract-mode .agreement-print-content .contract-parties-vertical .agreement-party p{margin:2px 0;font-size:10.8px;line-height:1.48}
+@media print{
+ body.contract-mode .agreement-print-sheet{gap:0!important}
+ body.contract-mode .agreement-live-page.a4-page{height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;overflow:hidden!important}
+ body.contract-mode .agreement-live-page .agreement-print-content{top:40mm!important;bottom:22mm!important;overflow:visible!important}
+}
