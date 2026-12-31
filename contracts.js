@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return '<tr><td>'+esc(x.description)+'</td><td>'+esc(q)+'</td><td>'+esc(x.unit||'متر')+'</td><td>'+money(price)+'</td><td>'+money(sub)+'</td><td>'+money(tax)+'</td><td>'+money(sub+tax)+'</td></tr>';
     }).join('');
     const heading=t=>'<h3>'+t+'</h3>';
-    const clause=(n,t,b)=>'<p class="agreement-clause"><b><span class="agreement-clause-number">'+n+'.</span> '+t+': </b>'+b+'</p>';
+    const clause=(n,t,b)=>'<h3>البند '+({4:'الرابع',5:'الخامس',6:'السادس',7:'السابع',8:'الثامن',9:'التاسع'}[n]||n)+': '+t+'</h3><p class="agreement-clause">'+b+'</p>';
     const content='<div class="doc-title-bar"><h2 class="doc-title">'+title+'</h2></div>'+
       '<div class="agreement-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+esc(fmtDate(val('ct-date')).gregorian)+'</span></div>'+
       '<p class="contract-opening">إنه في يوم <b>'+esc(fmtDate(val('ct-date')).day)+'</b> الموافق <b>31 / 12 / 2026م</b>، الموافق <b>'+esc(fmtDate(val('ct-date')).hijri)+'</b>، تم بعون الله وتوفيقه الاتفاق والتعاقد بين كل من:</p>'+
@@ -83,12 +83,12 @@ document.addEventListener('DOMContentLoaded', () => {
       clause('4','التزامات الطرف الأول','تنفيذ الأعمال المتفق عليها وفق أصول الصناعة والمواصفات الفنية المعتمدة وبالمقاسات والسماكات الموضحة في جدول الكميات. توفير العمالة الفنية المؤهلة والأدوات والمعدات اللازمة للتنفيذ. المحافظة على نظافة وسلامة موقع العمل أثناء التنفيذ وإزالة المخلفات الناتجة عن أعماله عند التسليم.')+
       clause('5','التزامات الطرف الثاني','تمكين الطرف الأول وعمالته من دخول موقع العمل وتوفير مصادر الكهرباء والمياه اللازمة للتنفيذ. سداد الدفعات المالية في مواعيدها المحددة في البند الثالث دون تأخير. استلام الأعمال فور إشعار الطرف الأول بإتمامها وتوقيع محضر الاستلام.')+
       clause('6','الأعمال الإضافية والتعديلات','أي أعمال أو كميات إضافية يطلبها الطرف الثاني خارج نطاق هذا العقد أو غير مدرجة في جدول الكميات (بما في ذلك بند اختبار الدخان ومقاومة الحريق للدكتات المسعّر بقيمة صفر في العرض)، يتم الاتفاق على تكلفتها ومدتها كتابياً بموجب ملحق عقد أو أمر تغيير موقع من الطرفين قبل البدء في تنفيذها.')+
-      clause('7','مدة التنفيذ والضمان','تبدأ مدة تنفيذ الأعمال من تاريخ استلام الطرف الأول للدفعة الأولى المقدمة وتسليم الموقع خالياً من العوائق، وتُحدد المدة الزمنية بـ <b>30 (ثلاثين) يوماً</b>. يضمن الطرف الأول جودة المصنعية والتركيب ضد عيوب التنفيذ لمدة <b>'+esc(val('ct-warranty')||'…………')+'</b> من تاريخ التسليم النهائي، ولا يشمل الضمان الأعطال الناتجة عن سوء الاستخدام أو التعديلات من قِبل الغير.')+
+      clause('7','مدة التنفيذ والضمان','تبدأ مدة تنفيذ الأعمال من تاريخ استلام الطرف الأول للدفعة الأولى المقدمة وتسليم الموقع خالياً من العوائق، وتُحدد المدة الزمنية بـ <b>30 (ثلاثين) يوماً</b>. يضمن الطرف الأول جودة المصنعية والتركيب ضد عيوب التنفيذ لمدة <b>'+esc(val('ct-warranty')||'يتم الاتفاق عليها بعد الانتهاء من التركيب')+'</b> من تاريخ التسليم النهائي، ولا يشمل الضمان الأعطال الناتجة عن سوء الاستخدام أو التعديلات من قِبل الغير.')+
       clause('8','النظام واجب التطبيق وتسوية المنازعات','يخضع هذا العقد ويفسّر وفقاً لأنظمة المملكة العربية السعودية. وفي حال نشوء أي خلاف حول تفسير أو تنفيذ بنود هذا العقد، يتم حله ودياً بين الطرفين، فإن تعذر ذلك يُحال النزاع إلى المحكمة التجارية المختصة بمدينة <b>'+esc(val('ct-city')||'جدة / الرياض')+'</b>.')+
       clause('9','نسخ العقد','حُرّر هذا العقد من نسختين أصليتين باللغة العربية، بيد كل طرف نسخة للعمل بموجبها، ويدخل حيز النفاذ من تاريخ توقيعه.')+
       '<div class="agreement-signatures"><section><h3>الطرف الأول</h3><p><b>شركة النسر الثاقب</b></p><p>الاسم: '+esc(val('ct-supplier-rep'))+'</p><p>الصفة: '+esc(val('ct-supplier-rep-title'))+'</p><p>الهوية الوطنية: '+esc(val('ct-supplier-rep-id'))+'</p><p>التوقيع: ........................</p><p>الختم: ........................</p></section><section><h3>الطرف الثاني</h3><p><b>'+esc(val('ct-client'))+'</b></p><p>الاسم: '+esc(val('ct-client-rep'))+'</p><p>الصفة: '+esc(val('ct-client-rep-title'))+'</p><p>الهوية الوطنية: '+esc(val('ct-client-id'))+'</p><p>التوقيع: ........................</p><p>الختم: ........................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p>';
     const header='<header class="doc-header-fixed"><div class="company-brand"><h1 class="company-title">النسر الثاقب</h1><p class="company-sub">السجل التجاري 7054465872</p><p class="company-sub">الرقم الضريبي 314823033100003</p></div><div class="company-logo"><img src="/public/images/company-logo.png" alt="شعار النسر الثاقب" class="official-logo-img"></div></header>';
-    const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span><span contenteditable="true" data-contract-field="ct-footer-phone-1">'+esc(val('ct-footer-phone-1')||'0536928208')+'</span> - <span contenteditable="true" data-contract-field="ct-footer-phone-2">'+esc(val('ct-footer-phone-2')||'0510484749')+'</span></span></div></footer>';
+    const footer='<footer class="doc-footer-fixed"><div class="footer-content"><span>العنوان : - الرياض – جدة</span><span class="footer-sep"></span><span>info@nisr.sa</span><span class="footer-sep"></span><span><span contenteditable="true" data-contract-field="ct-footer-phone-1">'+esc(val('ct-footer-phone-1')||'0505853270')+'</span></span></div></footer>';
     const split=content.indexOf('<h3>البند الثالث: طريقة الدفع والبيانات البنكية</h3>');
     const safeSplit=split>0?split:content.length;
     const page1=content.slice(0,safeSplit);
@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('ct-client-address').value='الرقم الوطني الموحد: 7015012748 | جدة، حي الحمراء، شارع إبراهيم أدهم، مبنى 7261، رقم إضافي 3299، وحدة 2، الرمز البريدي 23323 (JCHB7261)';
     $('ct-client-rep').value='عبد العزيز بن محمد بن حسين العمودي';$('ct-client-rep-title').value='مدير الفرع / وكيل مفوض';$('ct-client-id').value='1041416080';$('ct-client-phone').value='0126603332 / 0504805059';
     $('ct-pay-1-pct').value=50;$('ct-pay-2-pct').value=40;$('ct-pay-3-pct').value=10;
-    $('ct-duration').value=30;$('ct-quote-ref').value='20261231-8697';$('ct-quote-date').value='2026-12-31';$('ct-city').value='جدة';$('ct-footer-phone-1').value='0505853270';$('ct-footer-phone-2').value='0126603332';
-    $('ct-warranty').value='…………';
+    $('ct-duration').value=30;$('ct-quote-ref').value='20261231-8697';$('ct-quote-date').value='2026-12-31';$('ct-city').value='جدة';$('ct-footer-phone-1').value='0505853270';$('ct-footer-phone-2').value='';
+    $('ct-warranty').value='يتم الاتفاق عليها بعد الانتهاء من التركيب';
     items=seedItems.map(x=>({...x}));renderItems();status.textContent='عقد توريد جديد بالبيانات المحدّثة.';
   }
   function fillContract(data){
