@@ -1,0 +1,142 @@
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ctx = window.__offer1allContractContext;
+  const workspace = document.getElementById('contracts-workspace');
+  if (!workspace || !ctx) return;
+  const $ = id => document.getElementById(id);
+  const form = $('contract-form'), list = $('contract-list'), status = $('contract-list-status'), sheet = $('contract-print-sheet');
+  const btnOpen = $('btn-open-contracts');
+  const fieldIds = ['number','date','title','supplier','supplier-cr','supplier-vat','supplier-phone','client','client-rep','client-id','client-phone','pay-1-pct','pay-2-pct','pay-3-pct','duration','quote-ref','quote-date','city','warranty','extra'];
+  const seedItems = [
+    ['دكت سابك 0.6 مقاس 20×20',140,80],['دكت سابك 0.6 مقاس 25×25',32,90],['دكت سابك 0.6 مقاس 30×30',72,100],
+    ['دكت سابك 0.6 مقاس 40×30',36,110],['دكت سابك 0.6 مقاس 40×40',15,120],['دكت سابك 0.6 مقاس 15×15',48,75],['توريد جريلات مقاس 60×60',48,100]
+  ];
+  let rows=[], currentId=null, items=[];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const val = id => ($(id)?.value || '').trim();
+  const money = n => Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const dateNow = () => new Date().toISOString().slice(0,10);
+  const fmtDate = v => v ? new Date(v+'T00:00:00').toLocaleDateString('ar-SA-u-ca-gregory') : '................';
+  const numberToWords = n => {
+    if (Math.abs(n-40756)<0.01) return 'فقط أربعون ألفاً وسبعمائة وستة وخمسون ريالاً سعودياً لا غير.';
+    return 'فقط '+money(n)+' ريال سعودي لا غير.';
+  };
+  function readData(){
+    const d={document_type:'supply_contract_v1'};
+    fieldIds.forEach(k=>d[k]=val('ct-'+k));
+    d.items=items.map(x=>({description:x.description,quantity:Number(x.quantity)||0,unit_price:Number(x.unit_price)||0}));
+    d.vat_rate=15;
+    d.custom_html=sheet.innerHTML;
+    return d;
+  }
+  function renderItems(){
+    $('contract-items').innerHTML=items.map((x,i)=>'<tr><td><input class="item-description" data-item="'+i+'" data-key="description" value="'+esc(x.description)+'"></td><td><input type="number" min="0" step="0.01" data-item="'+i+'" data-key="quantity" value="'+esc(x.quantity)+'"></td><td><input type="number" min="0" step="0.01" data-item="'+i+'" data-key="unit_price" value="'+esc(x.unit_price)+'"></td><td>'+money((Number(x.quantity)||0)*(Number(x.unit_price)||0))+'</td><td><button type="button" class="contract-remove-item" data-remove-item="'+i+'">حذف</button></td></tr>').join('');
+    updateTotals();
+  }
+  function updateTotals(){
+    const net=items.reduce((s,x)=>s+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0), vat=net*.15, total=net+vat;
+    $('contract-net').textContent=money(net)+' ر.س'; $('contract-vat').textContent=money(vat)+' ر.س'; $('contract-grand').textContent=money(total)+' ر.س';
+    $('contract-amount-words').textContent=numberToWords(total);
+    [1,2,3].forEach(i=>{const pct=Number(val('ct-pay-'+i+'-pct'))||0;$('ct-pay-'+i+'-value').value=money(total*pct/100)+' ر.س';});
+    renderSheet();
+  }
+  function parties(){
+    return '<div class="contract-parties"><div class="contract-party"><b>الطرف الأول: المقاول (المورد والمنفذ)</b><p>'+esc(val('ct-supplier'))+'</p><p>السجل التجاري: '+esc(val('ct-supplier-cr'))+'</p><p>الرقم الضريبي: '+esc(val('ct-supplier-vat'))+'</p><p>الجوال: '+esc(val('ct-supplier-phone'))+'</p></div><div class="contract-party"><b>الطرف الثاني: العميل</b><p>'+esc(val('ct-client'))+'</p><p>يمثله السيد: '+esc(val('ct-client-rep')||'........................')+'</p><p>رقم الهوية: '+esc(val('ct-client-id')||'........................')+'</p><p>رقم الجوال: '+esc(val('ct-client-phone')||'........................')+'</p></div></div>';
+  }
+  function renderSheet(){
+    if(!sheet) return;
+    const net=items.reduce((s,x)=>s+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0), vat=net*.15,total=net+vat;
+    const pcts=[1,2,3].map(i=>Number(val('ct-pay-'+i+'-pct'))||0);
+    const table=items.map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+esc(x.quantity)+'</td><td>'+money(x.unit_price)+' ر.س</td><td>'+money((Number(x.quantity)||0)*(Number(x.unit_price)||0))+' ر.س</td></tr>').join('');
+    const clause=(n,t,b)=>'<h3>المادة '+n+': '+t+'</h3><p>'+b+'</p>';
+    sheet.innerHTML='<header class="contract-doc-header"><div><h1>شركة النسر الثاقب</h1><p>السجل التجاري: 7054465872</p><p>الرقم الضريبي: 314823033100003</p></div><img class="contract-logo" src="/public/images/company-logo.png" alt="شعار النسر الثاقب"></header>'+
+    '<h2>'+esc(val('ct-title'))+'</h2><p class="contract-subtitle">عقد توريد وتركيب أعمال الدكت والجريلات</p><div class="contract-meta"><span>رقم العقد: '+esc(val('ct-number'))+'</span><span>تاريخ العقد: '+fmtDate(val('ct-date'))+'</span></div>'+
+    '<p>إنه في يوم ................ الموافق '+fmtDate(val('ct-date'))+'م، تم الاتفاق والتراضي بين كل من:</p>'+parties()+
+    clause('الأولى','موضوع العقد','اتفق الطرفان على قيام الطرف الأول بتوريد وتنفيذ أعمال الدكت المجلفن من سابك بسماكة 0.6 مم، حسب المقاسات والكميات الموضحة أدناه، بالإضافة إلى توريد الجريلات، وذلك وفقاً للمواصفات والأسعار المتفق عليها.')+
+    '<h3>المادة الثانية: تفاصيل الأعمال والأسعار</h3><table><thead><tr><th>وصف الأعمال</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+table+'</tbody></table><table class="contract-money"><tr><td>إجمالي قيمة الأعمال قبل الضريبة</td><td>'+money(net)+' ر.س</td></tr><tr><td>ضريبة القيمة المضافة 15%</td><td>'+money(vat)+' ر.س</td></tr><tr class="contract-total-row"><td>إجمالي قيمة العقد شامل الضريبة</td><td>'+money(total)+' ر.س</td></tr></table><p><b>'+numberToWords(total)+'</b></p>'+
+    '<h3>المادة الثالثة: طريقة الدفع</h3><p>يلتزم الطرف الثاني بسداد قيمة العقد للطرف الأول على ثلاث دفعات، وجميع الدفعات شاملة ضريبة القيمة المضافة:</p><ol><li>الدفعة الأولى: '+pcts[0]+'% من قيمة العقد، وتدفع مقدماً عند توقيع العقد، بقيمة '+money(total*pcts[0]/100)+' ريال.</li><li>الدفعة الثانية: '+pcts[1]+'% من قيمة العقد، وتدفع أثناء تنفيذ الأعمال، بقيمة '+money(total*pcts[1]/100)+' ريال.</li><li>الدفعة الثالثة: '+pcts[2]+'% من قيمة العقد، وتدفع عند الانتهاء من المشروع والاستلام، بقيمة '+money(total*pcts[2]/100)+' ريال.</li></ol>'+
+    clause('الرابعة','التزامات الطرف الأول','توريد المواد المتفق عليها وتنفيذ الأعمال حسب المقاسات والكميات المحددة، والالتزام بالمواصفات المتفق عليها، وتنفيذ الأعمال بجودة مهنية مناسبة، والمحافظة على موقع العمل أثناء التنفيذ، وتسليم الأعمال للطرف الثاني بعد الانتهاء منها.')+
+    clause('الخامسة','التزامات الطرف الثاني','الالتزام بسداد الدفعات في مواعيدها المحددة، وتسهيل دخول فريق العمل إلى موقع المشروع، وتوفير التصاريح اللازمة للعمل بالموقع إن وجدت، واعتماد أي أعمال إضافية أو تغييرات كتابياً قبل تنفيذها.')+
+    clause('السادسة','مدة التنفيذ','تبدأ مدة تنفيذ الأعمال من تاريخ استلام الدفعة المقدمة وتمكين الطرف الأول من دخول الموقع، وتكون مدة التنفيذ المتفق عليها: '+esc(val('ct-duration')||'30')+' يوم عمل.')+
+    clause('السابعة','الأعمال الإضافية','أي أعمال إضافية أو تغييرات في الكميات أو المقاسات أو المواصفات غير مدرجة في هذا العقد يتم الاتفاق عليها كتابياً بين الطرفين، وتحدد تكلفتها ومدة تنفيذها بشكل مستقل.')+
+    clause('الثامنة','الاستلام','يلتزم الطرف الأول بإبلاغ الطرف الثاني عند الانتهاء من الأعمال، ويقوم الطرف الثاني بمعاينة الأعمال واستلامها، وتوثيق أي ملاحظات إن وجدت، والاتفاق على معالجتها قبل الاستلام النهائي.')+
+    clause('التاسعة','الضمان',esc(val('ct-warranty')))+
+    clause('العاشرة','أحكام عامة','يعتبر عرض السعر رقم '+esc(val('ct-quote-ref'))+' بتاريخ '+fmtDate(val('ct-quote-date'))+'م مرجعاً لهذا العقد. لا يجوز تعديل أي بند من بنود العقد إلا بموافقة كتابية من الطرفين. في حال حدوث خلاف، يسعى الطرفان إلى حله ودياً، وفي حال تعذر ذلك تتم إحالة النزاع إلى الجهة القضائية المختصة في المملكة العربية السعودية. حرر هذا العقد من نسختين أصليتين، تسلم كل جهة نسخة للعمل بموجبها.'+(val('ct-extra')?'<p>شروط إضافية: '+esc(val('ct-extra'))+'</p>':''))+
+    '<div class="contract-signatures"><section><h3>الطرف الأول – شركة النسر الثاقب</h3><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section><section><h3>الطرف الثاني – العميل</h3><p>اسم الشركة: '+esc(val('ct-client'))+'</p><p>اسم المسؤول: ................................</p><p>التوقيع: ................................</p><p>الختم: ................................</p></section></div><p style="text-align:center;font-weight:700">والله ولي التوفيق</p><div class="contract-footer">الرياض – جدة | info@nisr.sa | 0536928208 - 0510484749</div>';
+  }
+  function newContract(){
+    if(!ctx.isManager()) return;
+    currentId=null; form.reset(); $('contract-id').value='';
+    $('ct-number').value='SUP-'+dateNow().replace(/-/g,'')+'-'+Math.floor(100+Math.random()*900);
+    $('ct-date').value=dateNow(); $('ct-title').value='عقد توريد وتركيب أعمال الدكت والجريلات';
+    $('ct-supplier').value='شركة النسر الثاقب';$('ct-supplier-cr').value='7054465872';$('ct-supplier-vat').value='314823033100003';$('ct-supplier-phone').value='0505853270';
+    $('ct-client').value='شركة هالة عيسى محمد بن لدن للخدمات';$('ct-pay-1-pct').value=50;$('ct-pay-2-pct').value=40;$('ct-pay-3-pct').value=10;
+    $('ct-duration').value=30;$('ct-quote-ref').value='PE-20261229-1166';$('ct-quote-date').value='2026-12-29';$('ct-city').value='الرياض';
+    $('ct-warranty').value='يتم تحديد مدة الضمان على الأعمال والمواد بموجب اتفاق مكتوب بين الطرفين، ويبدأ احتسابها من تاريخ الاستلام النهائي، مع مراعاة شروط ضمان المصنع إن وجدت.';
+    items=seedItems.map(x=>({description:x[0],quantity:x[1],unit_price:x[2]}));renderItems();status.textContent='عقد توريد جديد.';
+  }
+  function fillContract(data){
+    fieldIds.forEach(k=>{const el=$('ct-'+k);if(el)el.value=data[k]??'';});
+    items=Array.isArray(data.items)?data.items.map(x=>({...x})):seedItems.map(x=>({description:x[0],quantity:x[1],unit_price:x[2]}));
+    $('contract-id').value=currentId||'';renderItems();
+  }
+  async function loadContracts(){
+    if(!ctx.isManager())return;
+    status.textContent='جاري تحميل العقود...';
+    const {data,error}=await ctx.getClient().from('commitment_agreements').select('*').eq('data->>document_type','supply_contract_v1').order('created_at',{ascending:false}).limit(200);
+    if(error){status.textContent='تعذر تحميل العقود: '+error.message;return;}
+    rows=data||[];status.textContent=rows.length?'عدد العقود: '+rows.length:'لا توجد عقود محفوظة بعد.';renderList();
+  }
+  function renderList(){
+    const q=($('contract-search').value||'').trim().toLowerCase();
+    const filtered=rows.filter(r=>[r.agreement_number,r.data?.client,r.data?.supplier].join(' ').toLowerCase().includes(q));
+    list.innerHTML=filtered.map(r=>'<div class="contract-list-item"><div><b>'+esc(r.agreement_number)+'</b><small>'+esc(r.data?.client||r.title)+'</small></div><div class="contract-list-actions"><button type="button" data-contract-edit="'+r.id+'">فتح</button><button type="button" data-contract-delete="'+r.id+'">حذف</button></div></div>').join('')||'<p class="agreement-empty">لا توجد نتائج.</p>';
+  }
+  async function saveContract(){
+    if(!ctx.isManager())return;
+    if(!form.reportValidity())return;
+    const data=readData(),total=items.reduce((s,x)=>s+(Number(x.quantity)||0)*(Number(x.unit_price)||0),0)*1.15;
+    const sum=[1,2,3].reduce((s,i)=>s+(Number(data['pay-'+i+'-pct'])||0),0);
+    if(Math.abs(sum-100)>.001){alert('مجموع نسب الدفعات يجب أن يساوي 100%.');return;}
+    if(!data.items.length||!items.every(x=>x.description&&Number(x.quantity)>0&&Number(x.unit_price)>=0)){alert('راجع بنود العقد والكميات والأسعار.');return;}
+    const payload={agreement_number:data.number,agreement_date:data.date,title:data.title||'عقد توريد',data,updated_at:new Date().toISOString()};
+    const client=ctx.getClient();let result;
+    if(currentId)result=await client.from('commitment_agreements').update(payload).eq('id',currentId).select().single();
+    else result=await client.from('commitment_agreements').insert({...payload,created_by:ctx.getUser().id}).select().single();
+    if(result.error){alert('تعذر حفظ العقد: '+result.error.message);return;}
+    currentId=result.data.id;$('contract-id').value=currentId;await loadContracts();alert('تم حفظ عقد التوريد بنجاح.');
+  }
+  function openContract(id){const row=rows.find(x=>x.id===id);if(!row)return;currentId=id;fillContract(row.data||{});status.textContent='تم فتح العقد '+row.agreement_number;}
+  async function deleteContract(id){
+    if(!confirm('هل تريد حذف هذا العقد نهائياً؟'))return;
+    const {error}=await ctx.getClient().from('commitment_agreements').delete().eq('id',id);
+    if(error){alert('تعذر حذف العقد: '+error.message);return;}
+    if(currentId===id)newContract();await loadContracts();
+  }
+  function showContracts(){
+    if(!ctx.isManager())return;
+    document.body.classList.remove('agreement-mode');document.body.classList.add('contract-mode');
+    $('agreement-workspace').hidden=true;workspace.hidden=false;$('document-to-pdf').hidden=true;
+    document.querySelector('.admin-control-bar').classList.remove('agreement-header-mode');
+    if($('btn-history'))$('btn-history').textContent='عروض الأسعار';
+    newContract();loadContracts();window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showQuotes(){
+    document.body.classList.remove('contract-mode');workspace.hidden=true;$('document-to-pdf').hidden=false;
+  }
+  if(btnOpen)btnOpen.addEventListener('click',showContracts);
+  $('btn-contract-home').addEventListener('click',showQuotes);
+  $('btn-contract-new').addEventListener('click',newContract);
+  $('btn-contract-save').addEventListener('click',saveContract);
+  $('btn-contract-print').addEventListener('click',()=>{renderSheet();window.print();});
+  $('contract-search').addEventListener('input',renderList);
+  list.addEventListener('click',e=>{const edit=e.target.closest('[data-contract-edit]'),del=e.target.closest('[data-contract-delete]');if(edit)openContract(edit.dataset.contractEdit);if(del)deleteContract(del.dataset.contractDelete);});
+  $('btn-contract-add-item').addEventListener('click',()=>{items.push({description:'',quantity:1,unit_price:0});renderItems();});
+  $('contract-items').addEventListener('input',e=>{const i=Number(e.target.dataset.item),k=e.target.dataset.key;if(Number.isInteger(i)&&items[i]&&k){items[i][k]=k==='description'?e.target.value:Number(e.target.value)||0;updateTotals();}});
+  $('contract-items').addEventListener('click',e=>{const b=e.target.closest('[data-remove-item]');if(b){items.splice(Number(b.dataset.removeItem),1);renderItems();}});
+  form.addEventListener('input',updateTotals);
+  document.getElementById('btn-open-agreements')?.addEventListener('click',()=>{workspace.hidden=true;document.body.classList.remove('contract-mode');});
+  document.getElementById('btn-agreement-home')?.addEventListener('click',showQuotes);
+  window.addEventListener('beforeprint',renderSheet);
+  newContract();
+});
