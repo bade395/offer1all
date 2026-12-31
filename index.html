@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Rubik:ital,wght@0,300..900;1,300..900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="contracts.css">
 
     <!-- مكتبات التصدير إلى PDF: يتم الرسم على Canvas بمقاس A4 ثابت ثم وضع كل صفحة داخل jsPDF.
          هذا الأسلوب يمنع اختلافات viewport الجوال من تغيير المقاس أو الاتجاه. -->
@@ -53,6 +54,7 @@
                     سجل العروض
                 </button>
                 <button type="button" class="btn btn-agreements manager-only" id="btn-open-agreements" hidden>📑 اتفاقيات الالتزام</button>
+                <button type="button" class="btn btn-contracts manager-only" id="btn-open-contracts" hidden>📄 إدارة العقود</button>
                 <button type="button" class="btn btn-print" id="btn-print">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                     طباعة العرض
@@ -375,6 +377,101 @@
       </div>
     </section>
 
+
+    <section id="contracts-workspace" class="contracts-workspace no-print" hidden>
+      <div class="contracts-toolbar">
+        <div><h2>إدارة العقود</h2><p>إنشاء عقود التوريد وحفظها ومراجعتها وطباعتها أو تصديرها PDF.</p></div>
+        <div class="contracts-toolbar-actions">
+          <button type="button" class="btn btn-history" id="btn-contract-home">العودة لعروض الأسعار</button>
+          <button type="button" class="btn btn-add" id="btn-contract-new">＋ عقد جديد</button>
+          <button type="button" class="btn btn-save-quote" id="btn-contract-save">💾 حفظ العقد</button>
+          <button type="button" class="btn btn-print" id="btn-contract-print">طباعة / PDF</button>
+        </div>
+      </div>
+      <div class="contracts-layout">
+        <aside class="contracts-list-panel">
+          <h3>العقود المحفوظة</h3>
+          <input id="contract-search" type="search" placeholder="بحث برقم العقد أو اسم العميل">
+          <div id="contract-list-status" class="quote-history-status">جاري تحميل العقود...</div>
+          <div id="contract-list" class="contracts-list"></div>
+        </aside>
+        <div class="contract-editor">
+          <form id="contract-form" class="contract-form" autocomplete="off">
+            <input type="hidden" id="contract-id">
+            <div class="contract-form-card">
+              <h3>بيانات العقد</h3>
+              <div class="contract-fields">
+                <label>نوع العقد<input value="عقد توريد" readonly></label>
+                <label>رقم العقد<input id="ct-number" required></label>
+                <label>تاريخ العقد<input id="ct-date" type="date" required></label>
+                <label class="wide">عنوان العقد<input id="ct-title" value="عقد توريد وتركيب أعمال الدكت والجريلات" required></label>
+              </div>
+            </div>
+            <div class="contract-form-card">
+              <h3>الطرف الأول – المقاول (المورد والمنفذ)</h3>
+              <div class="contract-fields">
+                <label>اسم الشركة<input id="ct-supplier" value="شركة النسر الثاقب" required></label>
+                <label>السجل التجاري<input id="ct-supplier-cr" value="7054465872"></label>
+                <label>الرقم الضريبي<input id="ct-supplier-vat" value="314823033100003"></label>
+                <label>رقم الجوال<input id="ct-supplier-phone" value="0505853270"></label>
+              </div>
+            </div>
+            <div class="contract-form-card">
+              <h3>الطرف الثاني – العميل</h3>
+              <div class="contract-fields">
+                <label>اسم العميل / المنشأة<input id="ct-client" value="شركة هالة عيسى محمد بن لدن للخدمات" required></label>
+                <label>اسم ممثل العميل<input id="ct-client-rep" placeholder="اسم ممثل العميل"></label>
+                <label>رقم الهوية<input id="ct-client-id" placeholder="رقم الهوية"></label>
+                <label>رقم الجوال<input id="ct-client-phone" placeholder="رقم الجوال"></label>
+              </div>
+            </div>
+            <div class="contract-form-card">
+              <div class="contract-card-heading"><h3>تفاصيل الأعمال والأسعار</h3><button type="button" class="btn btn-add" id="btn-contract-add-item">＋ إضافة بند</button></div>
+              <div class="contract-items-wrap">
+                <table class="contract-items-table">
+                  <thead><tr><th>وصف الأعمال</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead>
+                  <tbody id="contract-items"></tbody>
+                </table>
+              </div>
+              <div class="contract-totals">
+                <div><span>الإجمالي قبل الضريبة</span><b id="contract-net">35,440.00 ر.س</b></div>
+                <div><span>ضريبة القيمة المضافة 15%</span><b id="contract-vat">5,316.00 ر.س</b></div>
+                <div class="grand"><span>إجمالي العقد شامل الضريبة</span><b id="contract-grand">40,756.00 ر.س</b></div>
+                <p id="contract-amount-words" class="contract-amount-words">فقط أربعون ألفاً وسبعمائة وستة وخمسون ريالاً سعودياً لا غير.</p>
+              </div>
+            </div>
+            <div class="contract-form-card">
+              <h3>طريقة الدفع</h3>
+              <div class="contract-fields">
+                <label>الدفعة الأولى (%)<input id="ct-pay-1-pct" type="number" min="0" max="100" step="0.01" value="50"></label>
+                <label>قيمة الدفعة الأولى<input id="ct-pay-1-value" readonly></label>
+                <label>الدفعة الثانية (%)<input id="ct-pay-2-pct" type="number" min="0" max="100" step="0.01" value="40"></label>
+                <label>قيمة الدفعة الثانية<input id="ct-pay-2-value" readonly></label>
+                <label>الدفعة الثالثة (%)<input id="ct-pay-3-pct" type="number" min="0" max="100" step="0.01" value="10"></label>
+                <label>قيمة الدفعة الثالثة<input id="ct-pay-3-value" readonly></label>
+              </div>
+              <p class="contract-hint">يجب أن يكون مجموع نسب الدفعات 100%.</p>
+            </div>
+            <div class="contract-form-card">
+              <h3>مدة التنفيذ والمرجع</h3>
+              <div class="contract-fields">
+                <label>مدة التنفيذ (أيام عمل)<input id="ct-duration" type="number" min="1" value="30"></label>
+                <label>رقم عرض السعر المرجعي<input id="ct-quote-ref" value="PE-20261229-1166"></label>
+                <label>تاريخ عرض السعر المرجعي<input id="ct-quote-date" type="date" value="2026-12-29"></label>
+                <label>مدينة تحرير العقد<input id="ct-city" value="الرياض"></label>
+              </div>
+            </div>
+            <div class="contract-form-card">
+              <h3>الشروط والأحكام</h3>
+              <label class="contract-block-label">الضمان<textarea id="ct-warranty" rows="2">يتم تحديد مدة الضمان على الأعمال والمواد بموجب اتفاق مكتوب بين الطرفين، ويبدأ احتسابها من تاريخ الاستلام النهائي، مع مراعاة شروط ضمان المصنع إن وجدت.</textarea></label>
+              <label class="contract-block-label">شروط إضافية<textarea id="ct-extra" rows="3"></textarea></label>
+            </div>
+          </form>
+          <article id="contract-print-sheet" class="contract-print-sheet" dir="rtl"></article>
+        </div>
+      </div>
+    </section>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- Manager login modal -->
@@ -438,6 +535,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
+    <script src="contracts.js"></script>
     <script src="document-analyzer.js"></script>
 </body>
 </html>
